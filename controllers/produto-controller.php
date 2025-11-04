@@ -155,6 +155,7 @@ class ProdutoController
     public function buscarProdutosTelaInicial()
     {
         $produto = new Produto();
+        $fileFoto = null;
         try {
             $pdo = Banco::conectar();
             $sql = "SELECT  id,  tag1, tag2, tag3, descricao, subtitulo, titulo, localFoto, fileFoto "
