@@ -97,7 +97,7 @@ function nav() {
 
   if (logado) {
     naveg += '<li class="nav-item mx-0 mx-lg-1">';
-    naveg += '<a class="nav-link py-3 px-0 px-lg-3 rounded js-scroll-trigger" onclick="sair()">';
+    naveg += '<a class="nav-link py-3 px-0 px-lg-3 rounded js-scroll-trigger" href="' + urlSair() + '">';
     naveg += '<i class="fas fa-sign-out-alt"></i> Sair';
     naveg += '</a>';
     naveg += '</li>';
@@ -120,8 +120,39 @@ function nav() {
 
 
 /**
+ * Raiz web do projeto a partir da URL atual.
+ *
+ * Usada só como reserva: o normal é o servidor mandar `sairUrl` pronto em
+ * window.USUARIO_SESSAO. Serve para o caso de a página ter sido servida sem
+ * esse dado — "/pequia/index.php" e "/pequia/pages/loja.php" resultam em
+ * "/pequia", nunca em "/controllers/...".
+ */
+function raizDoProjeto() {
+  const partes = window.location.pathname.split('/').filter(Boolean);
+
+  if (partes.length && /\.[a-z0-9]+$/i.test(partes[partes.length - 1])) {
+    partes.pop(); // nome do arquivo (index.php, loja.php, ...)
+  }
+
+  const pasta = partes[partes.length - 1];
+
+  if (pasta === 'pages' || pasta === 'controllers') {
+    partes.pop();
+  }
+
+  return partes.length ? '/' + partes.join('/') : '';
+}
+
+/**
+ * URL de logout. Prefere a que o PHP mandou; senão, deriva da URL atual.
+ */
+function urlSair() {
+  return sessaoAtual().sairUrl || (raizDoProjeto() + '/controllers/sair.php');
+}
+
+/**
  * Encerra a sessão no servidor (controllers/sair.php apaga a sessão do banco).
  */
 function sair() {
-  window.location.href = sessaoAtual().sairUrl || '../controllers/sair.php';
+  window.location.href = urlSair();
 }

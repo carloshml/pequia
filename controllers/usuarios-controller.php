@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../config/auth.php';
 require_once __DIR__ . '/../config/bd.class.php';
 require_once __DIR__ . '/../config/api-config.php';
+require_once __DIR__ . '/../config/migracoes.php';
 require_once __DIR__ . '/../modal/usuario.php';
 require_once __DIR__ . '/../dao/usuario-dao.php';
 
@@ -13,8 +14,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     $verificaLogin = $_GET['verificar-login'] ?? '';
     $atualizarUsuarios = $_GET['atulizar-usuarios'] ?? '';
     $contarUsuarios = $_GET['contar-usuarios'] ?? '';
-    $senha = isset($_GET['senha']) && is_string($_GET['senha']) ? $_GET['senha'] : '';
-    $loginInformado = isset($_GET['usuario']) && is_string($_GET['usuario']) ? $_GET['usuario'] : '';
 
     if ($verificaLogin) {
         // Rota pública: usada no cadastro para avisar sobre login repetido.
@@ -32,10 +31,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         exigirAdmin(true);
         $usuario_dao = new UsuariosDAO();
         $usuario_dao->buscarUsuarioPeloId($_GET['id']);
-    } else if ($senha !== '') {
-        // Rota pública: autenticação. A sessão é criada no servidor.
+    }
+    // O login NÃO acontece por GET: a senha iria na URL (histórico, log de
+    // acesso, referer). Ele é tratado no POST abaixo, com token CSRF.
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    header("Content-Type: application/json; charset=UTF-8");
+
+    $acao = isset($_POST['acao']) && is_string($_POST['acao']) ? $_POST['acao'] : '';
+
+    // ------------------------- LOGIN -------------------------
+    if ($acao === 'login') {
+        csrfProteger(true);
+
+        $loginInformado = isset($_POST['usuario']) && is_string($_POST['usuario'])
+            ? trim($_POST['usuario'])
+            : '';
+        $senhaTexto = isset($_POST['senha']) && is_string($_POST['senha']) ? $_POST['senha'] : '';
+
+        if ($loginInformado === '' || $senhaTexto === '') {
+            echo json_encode(
+                ['id' => null, 'mensagem' => 'Informe usuário e senha.'],
+                JSON_UNESCAPED_UNICODE
+            );
+            exit;
+        }
+
         $usuario_dao = new UsuariosDAO();
-        $usuario = $usuario_dao->fazerLogin($loginInformado, $senha);
+        $usuario = $usuario_dao->fazerLogin($loginInformado, $senhaTexto);
 
         if ($usuario === null || empty($usuario->id)) {
             // Resposta 200 com id nulo: o JavaScript do login usa isso para
@@ -47,6 +71,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             exit;
         }
 
+        // Sessão criada no servidor, com ID novo (contra fixação).
         registrarLogin([
             'id'    => $usuario->id,
             'nome'  => $usuario->nome,
@@ -56,12 +81,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         ]);
 
         echo json_encode($usuario, JSON_UNESCAPED_UNICODE);
+        exit;
     }
-}
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    header("Content-Type: application/json; charset=UTF-8");
-
+    // ----------------------- CADASTRO ------------------------
     $senhaTexto = isset($_POST['senha']) && is_string($_POST['senha']) ? $_POST['senha'] : '';
 
     if ($senhaTexto !== '') {
@@ -159,6 +182,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         //Inserindo no Banco:
         if ($valido) {
+            // O hash do password_hash() (bcrypt) tem 60 caracteres: a coluna
+            // precisa ser larga antes de gravar, senão o hash é truncado.
+            if (!garantirSenhaHash()) {
+                error_log('Pequiá/cadastro: usuarios.senha não comporta hash de senha.');
+
+                http_response_code(500);
+                echo json_encode(
+                    [
+                        'error' => [['valido' => 'false']],
+                        'mensagem' => 'O banco não está preparado para senhas seguras. Avise o administrador.',
+                    ],
+                    JSON_UNESCAPED_UNICODE
+                );
+                exit;
+            }
+
+            $hashSenha = password_hash($senhaTexto, PASSWORD_DEFAULT);
+
+            if ($hashSenha === false) {
+                error_log('Pequiá/cadastro: password_hash() falhou.');
+
+                http_response_code(500);
+                echo json_encode(
+                    [
+                        'error' => [['valido' => 'false']],
+                        'mensagem' => 'Não foi possível proteger a senha. Tente novamente.',
+                    ],
+                    JSON_UNESCAPED_UNICODE
+                );
+                exit;
+            }
+
             $pdo = Banco::conectar();
             $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
             $sql = "INSERT INTO usuarios (nome, endereco, telefone, email, sexo, senha, login, tipo) VALUES(?,?,?,?,?,?,?, ?)";
@@ -169,7 +224,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $telefone,
                 $email,
                 $sexo,
-                md5($senhaTexto),
+                $hashSenha,
                 $login,
                 $tipo,
             ));

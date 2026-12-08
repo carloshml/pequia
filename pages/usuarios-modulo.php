@@ -21,7 +21,7 @@ include_once('componente-login.php');
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css">
     <link href="../assets/css/styles.css" rel="stylesheet" />
     <script src="../assets/js/jquery-3.5.1.min.js"></script>
-    <script src="../assets/js/script-local.js"></script>
+    <script src="../assets/js/script-local.js?v=2"></script>
     <?php echo sessionJs(); ?>
     <style>
         :root {
@@ -277,6 +277,39 @@ include_once('componente-login.php');
                 const id_contato = this.id.split('_')[1];
                 document.getElementById('btn-deletar-contato-concluir')
                     .setAttribute('idDeletar', id_contato);
+            });
+
+            // Exclusão: POST com o token CSRF da sessão (o endpoint recusa GET
+            // e POST sem token).
+            $('#btn-deletar-contato-concluir').click(function () {
+                const idContato = this.getAttribute('idDeletar');
+
+                if (!idContato) {
+                    return;
+                }
+
+                $.ajax({
+                    url: '../controllers/delete.php',
+                    method: 'post',
+                    dataType: 'json',
+                    data: {
+                        id: idContato,
+                        csrf_token: sessaoAtual().csrfToken
+                    },
+                    success: function (resposta) {
+                        $('#modal_delete').modal('hide');
+
+                        if (resposta && resposta.ok) {
+                            atualizarContatos();
+                        } else {
+                            alert((resposta && resposta.erro) || 'Não foi possível excluir o usuário.');
+                        }
+                    },
+                    error: function (xhr) {
+                        const resposta = xhr.responseJSON;
+                        alert((resposta && resposta.erro) || 'Não foi possível excluir o usuário.');
+                    }
+                });
             });
 
             $('#btn_abrir_modal_para_inserir').click(function () {

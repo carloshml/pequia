@@ -54,7 +54,7 @@ $vendasJson = json_encode($vendas);
     <!-- Core theme CSS (includes Bootstrap)-->
     <link href="../assets/css/styles.css" rel="stylesheet" />
     <link href="../assets/css/estilo.css" rel="stylesheet" />
-    <script src="../assets/js/script-local.js"></script>
+    <script src="../assets/js/script-local.js?v=2"></script>
     <?php echo sessionJs(); ?>
     <script language="JavaScript" src="funcoes-sistema.js"></script>
     <script type="text/javascript">
@@ -125,11 +125,13 @@ $vendasJson = json_encode($vendas);
             }
 
             $('#btn_login').click(function () {
-                const usuarioNovo = $('#form-login').serialize();
+                // POST: a senha vai no corpo, nunca na URL.
+                const dadosLogin = $('#form-login').serialize();
                 $.ajax({
                     url: '../controllers/usuarios-controller.php',
-                    method: 'get',
-                    data: usuarioNovo + '&tipo=CLIENTE',
+                    method: 'post',
+                    dataType: 'json',
+                    data: dadosLogin,
                     success: function (data) {
                         if (!data.id) {
                             $('#mensagem-login').html('Usuário ou senha incorretos');
@@ -140,8 +142,18 @@ $vendasJson = json_encode($vendas);
                                 window.location.href = 'home.php';
                             }
                         }
+                    },
+                    error: function () {
+                        $('#mensagem-login').html('Não foi possível entrar. Recarregue a página e tente de novo.');
                     }
                 })
+            });
+
+            // Enter no formulário também entra pelo AJAX (sem recarregar a
+            // página nem mandar os campos pela URL).
+            $('#form-login').on('submit', function (evento) {
+                evento.preventDefault();
+                $('#btn_login').click();
             });
         });
     </script>

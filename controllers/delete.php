@@ -8,11 +8,18 @@ exigirAdmin(true);
 
 header('Content-Type: application/json; charset=UTF-8');
 
-$id = 0;
-
-if (!empty($_GET['id'])) {
-    $id = (int) $_GET['id'];
+// Só POST: exclusão por GET podia ser disparada por link, imagem ou prefetch.
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header('Allow: POST');
+    http_response_code(405);
+    echo json_encode(['ok' => false, 'erro' => 'Use POST para excluir um usuário.']);
+    exit;
 }
+
+// Sem o token da sessão, a requisição é recusada (CSRF).
+csrfProteger(true);
+
+$id = (int) ($_POST['id'] ?? 0);
 
 $usuarioLogado = usuarioAtual();
 

@@ -13,6 +13,10 @@ CREATE TABLE IF NOT EXISTS `usuarios` (
   `sexo` VARCHAR(1) COLLATE utf8_unicode_ci NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
 
+-- Bancos criados antes da migração têm senha como VARCHAR(35), que só cabia em
+-- MD5. Hash de password_hash() (bcrypt = 60) precisa de 255.
+ALTER TABLE `usuarios` MODIFY `senha` VARCHAR(255) NOT NULL;
+
 CREATE TABLE IF NOT EXISTS `produtos` (
   `id` INT(11) UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   `titulo` VARCHAR(50) COLLATE utf8_unicode_ci NOT NULL,
@@ -70,6 +74,6 @@ CREATE TABLE IF NOT EXISTS `sessoes` (
   KEY `idx_sessoes_acesso` (`ultimo_acesso`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 👤 Seed admin user
+-- 👤 Seed admin user (senha: 12345, hash bcrypt gerado com password_hash)
 INSERT INTO `usuarios` (`nome`, `login`, `endereco`, `telefone`, `senha`, `email`, `sexo`, `tipo`)
-VALUES ('Carlos', 'carlos', 'casa', '6663356', '827ccb0eea8a706c4c34a16891f84e7b', 'lala@gmail.com', 'M', 'ADMINISTRADOR');
+VALUES ('Carlos', 'carlos', 'casa', '6663356', '$2y$12$vOUKH4zNgFGLqFez7wHKm.zP5Gz6VnY9.5Rwf/kK.Na6FzUA2ve2G', 'lala@gmail.com', 'M', 'ADMINISTRADOR');

@@ -29,9 +29,12 @@ exigirLogin();        // qualquer usuário autenticado
 
 Regras aplicadas junto com a sessão:
 
+- login só por `POST`, com token CSRF — a senha nunca vai na URL;
 - login gera um ID de sessão novo (`session_regenerate_id`), contra fixação de sessão;
 - sessão ociosa por mais de 1 hora é descartada, e a linha é apagada após 2 horas;
 - o cookie usa `HttpOnly` + `SameSite=Lax` e `session.use_strict_mode`;
+- login, exclusão de usuário e status de venda só aceitam `POST` com o token
+  CSRF da sessão (`csrfProteger()`); sem token a resposta é 403;
 - cadastro público sempre cria `CLIENTE` — só um administrador autenticado escolhe o perfil;
 - `compra-detalhe` só mostra a compra do próprio cliente;
 - ao excluir um usuário, as sessões dele são apagadas;
@@ -40,7 +43,25 @@ Regras aplicadas junto com a sessão:
 
 Usuário do seed (`config/tables.sql`): `carlos` / `12345`.
 
-> A senha ainda é gravada em MD5 e a coluna `usuarios.senha` está como
-> `VARCHAR(35)` neste banco — para migrar para `password_hash` é preciso
-> alargar a coluna (`ALTER TABLE usuarios MODIFY senha VARCHAR(255)`) antes,
-> senão o hash é truncado e o login para de funcionar.
+## Senhas
+
+As senhas são gravadas com `password_hash()` (bcrypt) e conferidas com
+`password_verify()`. Contas antigas com MD5 continuam entrando: no primeiro
+login o hash é regravado em bcrypt (`UsuariosDAO::atualizarHashSenha()`), sem
+pedir nada ao usuário.
+
+MD5 tem 32 caracteres e a coluna `usuarios.senha` nasceu como `VARCHAR(35)`,
+tamanho em que um hash bcrypt (60) seria truncado. A coluna agora é
+`VARCHAR(255)`: `garantirSenhaHash()` (`config/migracoes.php`) confere e faz o
+`ALTER` sozinho, e `config/migracao-senha.sql` traz a mesma instrução para
+rodar à mão em produção.
+
+## CSRF
+
+Os POSTs de login, exclusão de usuário e status de venda enviam `csrf_token`,
+comparado no servidor com `hash_equals()`:
+
+- formulários HTML usam `csrfCampo()`;
+- AJAX envia `sessaoAtual().csrfToken` (exposto por `sessionJs()`);
+- `csrfProteger()` responde 403 e registra a tentativa no log quando o token
+  falta ou não confere.

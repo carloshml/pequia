@@ -21,17 +21,19 @@ $erro = isset($_GET['erro']) ? (int) $_GET['erro'] : 0;
 
     <link href="assets/css/styles.css" rel="stylesheet" />
     <link href="assets/css/estilo.css" rel="stylesheet" />
-    <script src="assets/js/script-local.js"></script>
+    <script src="assets/js/script-local.js?v=2"></script>
     <?php echo sessionJs(); ?>
     <script type="text/javascript">
 
         document.addEventListener("DOMContentLoaded", function () {
             $('#btn_login').click(function () {
-                const usuarioNovo = $('#form-login').serialize();
+                // POST: a senha vai no corpo, nunca na URL.
+                const dadosLogin = $('#form-login').serialize();
                 $.ajax({
                     url: 'controllers/usuarios-controller.php',
-                    method: 'get',
-                    data: usuarioNovo + '&tipo=CLIENTE',
+                    method: 'post',
+                    dataType: 'json',
+                    data: dadosLogin,
                     success: function (data) {
                         if (!data.id) {
                             $('#mensagem-login').html('Usuário ou senha incorretos');
@@ -42,8 +44,18 @@ $erro = isset($_GET['erro']) ? (int) $_GET['erro'] : 0;
                                 window.location.href = 'pages/home.php';
                             }
                         }
+                    },
+                    error: function () {
+                        $('#mensagem-login').html('Não foi possível entrar. Recarregue a página e tente de novo.');
                     }
                 })
+            })
+
+            // Enter no formulário também entra pelo AJAX (sem recarregar a
+            // página nem mandar os campos pela URL).
+            $('#form-login').on('submit', function (evento) {
+                evento.preventDefault();
+                $('#btn_login').click();
             })
         }) 
     </script>
@@ -104,7 +116,7 @@ $erro = isset($_GET['erro']) ? (int) $_GET['erro'] : 0;
                         }
 
                         echo ' <li class="nav-item mx-0 mx-lg-1">
-                                <a class="nav-link py-3 px-0 px-lg-3 rounded js-scroll-trigger" onclick="sair()">
+                                <a class="nav-link py-3 px-0 px-lg-3 rounded js-scroll-trigger" href="' . htmlspecialchars(urlProjeto('controllers/sair.php'), ENT_QUOTES, 'UTF-8') . '">
                                     <i class="fas fa-sign-out-alt"></i>sair
                                 </a>
                         </li>';
@@ -211,7 +223,7 @@ $erro = isset($_GET['erro']) ? (int) $_GET['erro'] : 0;
     <script src="https://cdnjs.cloudflare.com/ajax/libs/magnific-popup.js/1.1.0/jquery.magnific-popup.min.js"></script>
     <script src="assets/fontawesome-free-5.15.1-web/js/all.js"> </script>
     <!-- Core theme JS-->
-    <script src="../assets/js/scripts.js"></script>
+    <script src="assets/js/scripts.js"></script>
 </body>
 
 </html>
@@ -229,7 +241,9 @@ $erro = isset($_GET['erro']) ? (int) $_GET['erro'] : 0;
                 </button>
             </div>
             <!-- Begin # Login Form -->
-            <form id="form-login" class="form-horizontal">
+            <form id="form-login" class="form-horizontal" method="post" action="controllers/usuarios-controller.php">
+                <?= csrfCampo() ?>
+                <input type="hidden" name="acao" value="login">
                 <div class="modal-body">
                     <div id="div-login-msg" class="text-center">
                         <i class="fas fa-chevron-right"></i>

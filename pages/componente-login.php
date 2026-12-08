@@ -14,7 +14,9 @@ class Componente
                 </button>
             </div>
             <!-- Begin # Login Form -->
-            <form id="form-login" class="form-horizontal">
+            <form id="form-login" class="form-horizontal" method="post" action="../controllers/usuarios-controller.php">
+                ' . csrfCampo() . '
+                <input type="hidden" name="acao" value="login">
                 <div class="modal-body">
                     <div id="div-login-msg" class="text-center">
                         <i class="fas fa-chevron-right"></i>

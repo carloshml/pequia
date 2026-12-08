@@ -26,7 +26,7 @@ $venda_id = isset($_GET['venda_id']) ? (int) $_GET['venda_id'] : 0;
     <!-- Core theme CSS (includes Bootstrap)-->
     <link href="../assets/css/styles.css" rel="stylesheet" />
     <link href="../assets/css/estilo.css" rel="stylesheet" />
-    <script src="../assets/js/script-local.js"></script>
+    <script src="../assets/js/script-local.js?v=2"></script>
     <?php echo sessionJs(); ?>
 </head>
 
@@ -48,6 +48,7 @@ $venda_id = isset($_GET['venda_id']) ? (int) $_GET['venda_id'] : 0;
             <div class="col-md-6 col-sm-12 text-md-right mt-2 mt-md-0">
                 <form id="alterar-status" action="../controllers/venda-atualizar-status.php" method="POST"
                     class="form-inline justify-content-md-end">
+                    <?= csrfCampo() ?>
                     <input type="hidden" name="venda_id" value="<?php echo htmlspecialchars($venda_id); ?>">
 
                     <label for="status" class="mr-2">Alterar Status:</label>

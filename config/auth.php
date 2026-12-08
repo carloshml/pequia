@@ -552,6 +552,109 @@ function negarAcesso(bool $json, int $codigo, string $mensagem): void
     irPara(urlProjeto('index.php') . '?erro=' . ($codigo === 403 ? '2' : '1'));
 }
 
+/* =========================================================================
+ * CSRF
+ * -------------------------------------------------------------------------
+ * Todo POST que muda estado envia um token ligado à sessão. O token é
+ * comparado no servidor com hash_equals(); sem ele, a requisição é recusada
+ * com 403. Para os formulários HTML use csrfCampo(); para AJAX, envie
+ * sessaoAtual().csrfToken (exposto por sessionJs()) no corpo do POST.
+ * ========================================================================= */
+
+/** Nome do campo (e da chave na sessão) que guarda o token CSRF. */
+const CSRF_CAMPO = 'csrf_token';
+
+/**
+ * Token CSRF da sessão atual, criado na primeira chamada.
+ */
+function csrfToken(): string
+{
+    iniciarSessao();
+
+    $token = $_SESSION[CSRF_CAMPO] ?? null;
+
+    if (!is_string($token) || strlen($token) < 32) {
+        $token = bin2hex(random_bytes(32));
+        $_SESSION[CSRF_CAMPO] = $token;
+    }
+
+    return $token;
+}
+
+/**
+ * Campo oculto com o token, para inserir dentro de um <form>.
+ */
+function csrfCampo(): string
+{
+    return '<input type="hidden" name="' . CSRF_CAMPO . '" value="'
+        . htmlspecialchars(csrfToken(), ENT_QUOTES, 'UTF-8') . '">';
+}
+
+/**
+ * Confere, em tempo constante, se o token recebido é o da sessão.
+ */
+function csrfValido(?string $token): bool
+{
+    iniciarSessao();
+
+    $esperado = $_SESSION[CSRF_CAMPO] ?? null;
+
+    return is_string($esperado)
+        && $esperado !== ''
+        && is_string($token)
+        && $token !== ''
+        && hash_equals($esperado, $token);
+}
+
+/**
+ * Recusa a requisição quando falta o token CSRF (ou ele não confere).
+ *
+ * @param bool $json true para endpoints AJAX (resposta JSON), false para
+ *                   formulários HTML (página de erro)
+ */
+function csrfProteger(bool $json = true): void
+{
+    $token = $_POST[CSRF_CAMPO] ?? null;
+
+    if (csrfValido(is_string($token) ? $token : null)) {
+        return;
+    }
+
+    error_log(
+        'Pequiá/CSRF: token ausente ou inválido em '
+        . ($_SERVER['REQUEST_METHOD'] ?? '?') . ' ' . ($_SERVER['REQUEST_URI'] ?? '?')
+    );
+
+    if (!headers_sent()) {
+        // 403 (e não 419, usado por alguns frameworks): o Apache troca
+        // códigos que não conhece por 500, o que pareceria erro do servidor.
+        http_response_code(403);
+    }
+
+    if ($json) {
+        header('Content-Type: application/json; charset=UTF-8');
+        echo json_encode(
+            [
+                'ok'     => false,
+                'erro'   => 'Sessão expirada ou formulário inválido. Recarregue a página e tente de novo.',
+            ],
+            JSON_UNESCAPED_UNICODE
+        );
+        exit;
+    }
+
+    header('Content-Type: text/html; charset=UTF-8');
+    $inicio = htmlspecialchars(urlProjeto('index.php'), ENT_QUOTES, 'UTF-8');
+    echo '<!doctype html><html lang="pt-br"><head><meta charset="utf-8">'
+        . '<meta name="viewport" content="width=device-width, initial-scale=1">'
+        . '<title>Sessão expirada</title></head><body style="font-family:sans-serif;max-width:40rem;margin:4rem auto;padding:0 1rem;">'
+        . '<h1>Sessão expirada</h1>'
+        . '<p>O formulário enviado não é mais válido. Recarregue a página e tente novamente.</p>'
+        . '<p><a href="' . $inicio . '">Voltar ao início</a></p>'
+        . '</body></html>';
+    exit;
+}
+
 /**
  * Exige um usuário autenticado (cliente ou administrador).
  */
@@ -595,6 +698,7 @@ function sessionJs(): string
         'email'       => $usuario['email'] ?? null,
         'tipo'        => $usuario['tipo'] ?? null,
         'sairUrl'     => urlProjeto('controllers/sair.php'),
+        'csrfToken'   => csrfToken(),
     ];
 
     $json = json_encode(

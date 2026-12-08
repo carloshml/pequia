@@ -37,7 +37,7 @@ if (!empty($_GET['id'])) {
     <!-- Core theme CSS (includes Bootstrap)-->
     <link href="../assets/css/styles.css" rel="stylesheet" />
     <link href="../assets/css/estilo.css" rel="stylesheet" />
-    <script src="../assets/js/script-local.js"></script>
+    <script src="../assets/js/script-local.js?v=2"></script>
     <?php echo sessionJs(); ?>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500&display=swap" rel="stylesheet">
     <style>

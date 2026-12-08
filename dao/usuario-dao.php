@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/../config/migracoes.php';
+
 class UsuariosDAO
 {
     public function verificarLoginEmUso($login)
@@ -105,6 +107,9 @@ class UsuariosDAO
     /**
      * Valida login e senha.
      *
+     * O hash conferido é sempre o do password_hash(). Contas antigas com MD5
+     * continuam entrando e são regravadas em bcrypt no mesmo login.
+     *
      * @return Usuario|null usuário autenticado, ou null se as credenciais não conferem
      */
     public function fazerLogin(string $login, string $senha): ?Usuario
@@ -122,9 +127,14 @@ class UsuariosDAO
                 return null;
             }
 
-            if (!$this->senhaConfere($senha, $data)) {
+            $hash = (string) ($data['senha'] ?? '');
+
+            if (!$this->senhaConfere($senha, $hash)) {
                 return null;
             }
+
+            // Hash antigo ou parâmetros defasados: regrava no formato atual.
+            $this->atualizarHashSenha($pdo, (int) $data['id'], $senha, $hash);
 
             return $this->montarUsuario($data);
         } catch (\Throwable $th) {
@@ -137,28 +147,60 @@ class UsuariosDAO
     }
 
     /**
-     * Confere a senha no formato usado pelo projeto (MD5).
+     * Confere a senha contra o hash guardado.
      *
-     * Também aceita um hash já migrado para password_hash, para que a troca
-     * de formato possa ser feita sem derrubar quem já tem hash novo.
-     *
-     * @param array<string,mixed> $data linha da tabela usuarios
+     * Aceita também o MD5 do projeto antigo (32 caracteres hexadecimais): é
+     * só a ponte para o usuário entrar e ter o hash trocado no login seguinte.
      */
-    private function senhaConfere(string $senha, array $data): bool
+    private function senhaConfere(string $senha, string $hash): bool
     {
-        $hash = (string) ($data['senha'] ?? '');
-
         if ($hash === '') {
             return false;
         }
 
-        if (hash_equals(strtolower($hash), md5($senha))) {
+        $info = password_get_info($hash);
+
+        if (!empty($info['algo']) && password_verify($senha, $hash)) {
             return true;
         }
 
-        $info = password_get_info($hash);
+        return preg_match('/^[0-9a-f]{32}$/i', $hash) === 1
+            && hash_equals(strtolower($hash), md5($senha));
+    }
 
-        return !empty($info['algo']) && password_verify($senha, $hash);
+    /**
+     * Regrava a senha quando o hash é MD5 ou quando password_needs_rehash()
+     * indica parâmetros defasados.
+     *
+     * Se a coluna ainda não comporta um hash novo (ALTER bloqueado), mantém o
+     * hash antigo: um bcrypt truncado trancaria o usuário fora da conta.
+     */
+    private function atualizarHashSenha(PDO $pdo, int $id, string $senha, string $hashAtual): void
+    {
+        $legado = preg_match('/^[0-9a-f]{32}$/i', $hashAtual) === 1;
+
+        if (!$legado && !password_needs_rehash($hashAtual, PASSWORD_DEFAULT)) {
+            return;
+        }
+
+        if (!garantirSenhaHash()) {
+            error_log('Pequiá/login: hash antigo mantido; usuarios.senha não comporta hash novo.');
+
+            return;
+        }
+
+        try {
+            $novo = password_hash($senha, PASSWORD_DEFAULT);
+
+            if ($novo === false) {
+                return;
+            }
+
+            $stmt = $pdo->prepare('UPDATE usuarios SET senha = ? WHERE id = ?');
+            $stmt->execute([$novo, $id]);
+        } catch (\Throwable $th) {
+            error_log('Pequiá/login (rehash): ' . $th->getMessage());
+        }
     }
 
     /**
