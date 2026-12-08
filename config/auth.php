@@ -375,7 +375,7 @@ function normalizarTipo(?string $tipo): string
 /**
  * Registra o login: novo ID de sessão (contra fixação) e dados do usuário.
  *
- * @param array{id:int|string,nome?:string,login?:string,email?:string,tipo?:string} $usuario
+ * @param array{id:int|string,nome?:string,login?:string,email?:string,tipo?:string,precisa_trocar_senha?:mixed} $usuario
  */
 function registrarLogin(array $usuario): void
 {
@@ -391,6 +391,7 @@ function registrarLogin(array $usuario): void
         'login' => (string) ($usuario['login'] ?? ''),
         'email' => (string) ($usuario['email'] ?? ''),
         'tipo'  => normalizarTipo($usuario['tipo'] ?? null),
+        'precisa_trocar_senha' => !empty($usuario['precisa_trocar_senha']),
     ];
 
     $_SESSION['usuario'] = $dados;
@@ -625,15 +626,59 @@ function csrfProteger(bool $json = true): void
 }
 
 /**
+ * O usuário logado precisa definir outra senha?
+ */
+function trocaSenhaPendente(): bool
+{
+    $usuario = usuarioAtual();
+
+    return $usuario !== null && !empty($usuario['precisa_trocar_senha']);
+}
+
+/**
+ * Enquanto a troca estiver pendente, manda o usuário para a tela de troca.
+ *
+ * A própria tela e o logout passam; endpoints AJAX recebem 403 em JSON.
+ */
+function bloquearTrocaSenhaPendente(bool $json = false): void
+{
+    if (!trocaSenhaPendente()) {
+        return;
+    }
+
+    $script = basename((string) ($_SERVER['SCRIPT_NAME'] ?? ''));
+
+    if (in_array($script, ['trocar-senha.php', 'sair.php'], true)) {
+        return;
+    }
+
+    if ($json) {
+        if (!headers_sent()) {
+            http_response_code(403);
+            header('Content-Type: application/json; charset=UTF-8');
+        }
+
+        echo json_encode(
+            ['autenticado' => false, 'erro' => 'Troque a senha para continuar.'],
+            JSON_UNESCAPED_UNICODE
+        );
+
+        exit;
+    }
+
+    irPara(urlProjeto('pages/trocar-senha.php'));
+}
+
+/**
  * Exige um usuário autenticado (cliente ou administrador).
  */
 function exigirLogin(bool $json = false): void
 {
-    if (usuarioAtual() !== null) {
-        return;
+    if (usuarioAtual() === null) {
+        negarAcesso($json, 401, 'Faça login para continuar.');
     }
 
-    negarAcesso($json, 401, 'Faça login para continuar.');
+    bloquearTrocaSenhaPendente($json);
 }
 
 /**
@@ -646,6 +691,8 @@ function exigirAdmin(bool $json = false): void
     if ($usuario === null) {
         negarAcesso($json, 401, 'Faça login para continuar.');
     }
+
+    bloquearTrocaSenhaPendente($json);
 
     if (($usuario['tipo'] ?? '') !== 'ADMINISTRADOR') {
         negarAcesso($json, 403, 'Acesso restrito a administradores.');
@@ -666,6 +713,7 @@ function sessionJs(): string
         'login'       => $usuario['login'] ?? null,
         'email'       => $usuario['email'] ?? null,
         'tipo'        => $usuario['tipo'] ?? null,
+        'precisa_trocar_senha' => !empty($usuario['precisa_trocar_senha']),
         'sairUrl'     => urlProjeto('controllers/sair.php'),
         'csrfToken'   => csrfToken(),
     ];

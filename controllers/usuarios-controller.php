@@ -77,6 +77,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'login' => $usuario->login,
             'email' => $usuario->email,
             'tipo'  => $usuario->tipo,
+            'precisa_trocar_senha' => $usuario->precisa_trocar_senha ?? 0,
         ]);
 
         echo json_encode($usuario, JSON_UNESCAPED_UNICODE);

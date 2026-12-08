@@ -59,6 +59,7 @@ class UsuariosDAO
             $usuario->login = $data['login'];
             $usuario->sexo = $data['sexo'];
             $usuario->tipo = $data['tipo'];
+            $usuario->precisa_trocar_senha = (int) ($data['precisa_trocar_senha'] ?? 0);
             echo json_encode($usuario);
             Banco::desconectar();
         } catch (\Throwable $th) {
@@ -88,6 +89,7 @@ class UsuariosDAO
                 $usuario->login = $data['login'];
                 $usuario->sexo = $data['sexo'];
                 $usuario->tipo = $data['tipo'];
+                $usuario->precisa_trocar_senha = (int) ($data['precisa_trocar_senha'] ?? 0);
                 array_push($usuarios, $usuario);
             }
             echo json_encode($usuarios);
@@ -169,9 +171,6 @@ class UsuariosDAO
     /**
      * Regrava a senha quando o hash é MD5 ou quando password_needs_rehash()
      * indica parâmetros defasados.
-     *
-     * Se a coluna ainda não comporta um hash novo (ALTER bloqueado), mantém o
-     * hash antigo: um bcrypt truncado trancaria o usuário fora da conta.
      */
     private function atualizarHashSenha(PDO $pdo, int $id, string $senha, string $hashAtual): void
     {
@@ -196,6 +195,77 @@ class UsuariosDAO
     }
 
     /**
+     * Confere a senha atual de um usuário pelo id (tela de troca de senha).
+     */
+    public function senhaConfereDoUsuario(int $id, string $senha): bool
+    {
+        try {
+            $pdo = Banco::conectar();
+            $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+
+            $stmt = $pdo->prepare('SELECT senha FROM usuarios WHERE id = ?');
+            $stmt->execute([$id]);
+            $hash = $stmt->fetchColumn();
+
+            return is_string($hash) && $this->senhaConfere($senha, $hash);
+        } catch (\Throwable $th) {
+            error_log('Pequiá/senha atual: ' . $th->getMessage());
+
+            return false;
+        } finally {
+            Banco::desconectar();
+        }
+    }
+
+    /**
+     * Exige a troca de senha no próximo login.
+     */
+    public function marcarTrocaSenhaObrigatoria(int $id): bool
+    {
+        try {
+            $pdo = Banco::conectar();
+            $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+
+            $stmt = $pdo->prepare('UPDATE usuarios SET precisa_trocar_senha = 1 WHERE id = ?');
+
+            return $stmt->execute([$id]);
+        } catch (\Throwable $th) {
+            error_log('Pequiá/forçar troca de senha: ' . $th->getMessage());
+
+            return false;
+        } finally {
+            Banco::desconectar();
+        }
+    }
+
+    /**
+     * Grava a nova senha e limpa a exigência de troca.
+     */
+    public function alterarSenha(int $id, string $senha): bool
+    {
+        try {
+            $novo = password_hash($senha, PASSWORD_DEFAULT);
+
+            if ($novo === false) {
+                return false;
+            }
+
+            $pdo = Banco::conectar();
+            $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+
+            $stmt = $pdo->prepare('UPDATE usuarios SET senha = ?, precisa_trocar_senha = 0 WHERE id = ?');
+
+            return $stmt->execute([$novo, $id]);
+        } catch (\Throwable $th) {
+            error_log('Pequiá/trocar senha: ' . $th->getMessage());
+
+            return false;
+        } finally {
+            Banco::desconectar();
+        }
+    }
+
+    /**
      * @param array<string,mixed> $data
      */
     private function montarUsuario(array $data): Usuario
@@ -209,6 +279,7 @@ class UsuariosDAO
         $usuario->login = $data['login'];
         $usuario->sexo = $data['sexo'];
         $usuario->tipo = $data['tipo'];
+        $usuario->precisa_trocar_senha = (int) ($data['precisa_trocar_senha'] ?? 0);
 
         return $usuario;
     }

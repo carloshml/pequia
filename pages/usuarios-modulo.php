@@ -242,6 +242,9 @@ include_once('componente-login.php');
                                 const tipoBadge = usuario.tipo === 'ADMINISTRADOR' ?
                                     '<span class="badge badge-admin">ADMIN</span>' :
                                     '<span class="badge badge-client">CLIENTE</span>';
+                                const pendenteBadge = usuario.precisa_trocar_senha ?
+                                    ' <span class="badge badge-warning" title="Troca de senha pendente">senha</span>' :
+                                    '';
 
                                 textoUsu += '<tr>';
                                 textoUsu += '<td>' + usuario.id + '</td>';
@@ -249,7 +252,7 @@ include_once('componente-login.php');
                                 textoUsu += '<td>' + usuario.login + '</td>';
                                 textoUsu += '<td>' + (usuario.endereco || '-') + '</td>';
                                 textoUsu += '<td><div>' + (usuario.telefone || '-') + '</div><small class="text-muted">' + usuario.email + '</small></td>';
-                                textoUsu += '<td>' + tipoBadge + '</td>';
+                                textoUsu += '<td>' + tipoBadge + pendenteBadge + '</td>';
                                 textoUsu += '<td>';
                                 textoUsu += '<a class="btn btn-info btn-table btn_ler_contato" id="btnrd_' + usuario.id + '" data-toggle="modal" data-target="#modal_read" title="Visualizar"><i class="fas fa-eye"></i></a>';
                                 textoUsu += '<a class="btn btn-warning btn-table btn_update_contato" id="btnupdt_' + usuario.id + '" data-toggle="modal" data-target="#modal_update" title="Editar"><i class="fas fa-edit"></i></a>';
@@ -338,42 +341,68 @@ include_once('componente-login.php');
                 $.ajax({
                     url: '../controllers/update-usuario.php',
                     method: 'post',
+                    dataType: 'json',
                     data: 'id=' + idContato + '&' + $('#form_contato_update').serialize(),
                     success: function (resposta) {
-                        const validacao = resposta;
-                        if (validacao.valido) {
+                        if (resposta && resposta.valido) {
                             $('#modal_update').modal('hide');
                             atualizarContatos();
-                        } else {
-                            $('#erro_nomeup').html('');
-                            $('#erro_enderecoup').html('');
-                            $('#erro_telefoneup').html('');
-                            $('#erro_email1up').html('');
-                            $('#erro_email2up').html('');
-                            $('#erro_loginup').html('');
-                            $('#erro_sexoup').html('');
-                            if (validacao[1].temErro) {
-                                $('#erro_nomeup').html(validacao[1].motivo);
-                            }
-                            if (validacao[2].temErro) {
-                                $('#erro_enderecoup').html(validacao[2].motivo);
-                            }
-                            if (validacao[3].temErro) {
-                                $('#erro_telefoneup').html(validacao[3].motivo);
-                            }
-                            if (validacao[4].temErro) {
-                                $('#erro_email1up').html(validacao[4].motivo);
-                            }
-                            if (validacao[5].temErro) {
-                                $('#erro_email2up').html(validacao[5].motivo);
-                            }
-                            if (validacao[6].temErro) {
-                                $('#erro_sexoup').html(validacao[6].motivo);
-                            }
-                            if (validacao[7].temErro) {
-                                $('#erro_loginup').html(validacao[7].motivo);
-                            }
+                            return;
                         }
+
+                        const erros = (resposta && resposta.erros) || {};
+                        const campos = {
+                            '#erro_nomeup': 'nome',
+                            '#erro_enderecoup': 'endereco',
+                            '#erro_telefoneup': 'telefone',
+                            '#erro_email1up': 'email',
+                            '#erro_sexoup': 'sexo',
+                            '#erro_loginup': 'login',
+                            '#erro_tipoup': 'tipo'
+                        };
+
+                        Object.keys(campos).forEach(function (seletor) {
+                            $(seletor).html(erros[campos[seletor]] || '');
+                        });
+                    },
+                    error: function (xhr) {
+                        const resposta = xhr.responseJSON;
+                        alert((resposta && resposta.msg) || 'Não foi possível atualizar o usuário.');
+                    }
+                });
+            });
+
+            // Exige a troca de senha no próximo login e derruba as sessões.
+            $('#btn_forcar_troca_senha').click(function () {
+                const idContato = $('#input_id_contato').val();
+
+                if (!idContato) {
+                    return;
+                }
+
+                if (!confirm('Exigir que este usuário troque a senha no próximo login? As sessões abertas serão encerradas.')) {
+                    return;
+                }
+
+                $.ajax({
+                    url: '../controllers/usuario-forcar-troca-senha.php',
+                    method: 'post',
+                    dataType: 'json',
+                    data: {
+                        id: idContato,
+                        csrf_token: sessaoAtual().csrfToken
+                    },
+                    success: function (resposta) {
+                        if (resposta && resposta.ok) {
+                            alert('Troca de senha exigida. O usuário precisará definir uma nova senha no próximo login.');
+                            atualizarContatos();
+                        } else {
+                            alert((resposta && resposta.erro) || 'Não foi possível forçar a troca de senha.');
+                        }
+                    },
+                    error: function (xhr) {
+                        const resposta = xhr.responseJSON;
+                        alert((resposta && resposta.erro) || 'Não foi possível forçar a troca de senha.');
                     }
                 });
             });
@@ -464,6 +493,7 @@ include_once('componente-login.php');
                         $('#input_endereco_contato').val(data.endereco);
                         $('#input_telefone_contato').val(data.telefone);
                         $('#input_email_contato').val(data.email);
+                        $('#select_tipo_contato').val(data.tipo || 'CLIENTE');
                         $('#sexo_M').prop('checked', data.sexo === 'M');
                         $('#sexo_F').prop('checked', data.sexo === 'F');
                     },
@@ -486,7 +516,7 @@ include_once('componente-login.php');
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="Modais">Adicionar Contato</h5>
+                <h5 class="modal-title" id="Modais">Adicionar Usuário</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Fechar">
                     <span aria-hidden="true">&times;</span>
                 </button>
@@ -637,7 +667,7 @@ include_once('componente-login.php');
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="Modais">Informações do Contato</h5>
+                <h5 class="modal-title" id="Modais">Informações do Usuário</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Fechar">
                     <span aria-hidden="true">&times;</span>
                 </button>
@@ -707,7 +737,7 @@ include_once('componente-login.php');
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="Modais"> Atualizar Contato</h5>
+                <h5 class="modal-title" id="Modais">Atualizar Usuário</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Fechar">
                     <span aria-hidden="true">&times;</span>
                 </button>
@@ -718,94 +748,81 @@ include_once('componente-login.php');
                         <div class="card">
                             <div class="card-body">
                                 <form id="form_contato_update" class="form-horizontal">
-                                    <!-- action="index.php" method="post" -->
                                     <div class="form-row">
-                                        <div class="col col-md-2">
-                                            <div class="control-group">
-                                                <label class="control-label">Cód</label>
-                                                <div class="controls">
-                                                    <input disabled id="input_id_contato" size="50" class="form-control"
-                                                        name="codigo" type="text" placeholder="Cód">
-                                                </div>
-                                            </div>
+                                        <div class="form-group col-md-3">
+                                            <label class="control-label" for="input_id_contato">Cód</label>
+                                            <input disabled id="input_id_contato" class="form-control" name="codigo"
+                                                type="text" placeholder="Cód">
                                         </div>
-                                        <div class="col">
-                                            <div class="control-group">
-                                                <label class="control-label">Nome</label>
-                                                <div class="controls">
-                                                    <input size="50" id="input_nome_contato" class="form-control"
-                                                        name="nome" type="text" placeholder="Nome" required="">
-                                                    <span id="erro_nomeup" class="help-inline text-warning"></span>
-                                                </div>
-                                            </div>
+                                        <div class="form-group col-md-9">
+                                            <label class="control-label" for="input_nome_contato">Nome</label>
+                                            <input id="input_nome_contato" class="form-control" name="nome" type="text"
+                                                placeholder="Nome" required>
+                                            <span id="erro_nomeup" class="help-inline text-warning"></span>
                                         </div>
-                                        <div class="control-group ">
-                                            <label class="control-label">login</label>
-                                            <div class="controls">
-                                                <input size="80" id="input_login_contato" class="form-control"
-                                                    name="login" type="text" placeholder="login" required="">
-                                                <span id="erro_loginup" class="help-inline text-warning"></span>
-                                            </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="control-label" for="input_login_contato">Login</label>
+                                        <input id="input_login_contato" class="form-control" name="login" type="text"
+                                            placeholder="Login" required>
+                                        <span id="erro_loginup" class="help-inline text-warning"></span>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="control-label" for="input_endereco_contato">Endereço</label>
+                                        <input id="input_endereco_contato" class="form-control" name="endereco"
+                                            type="text" placeholder="Endereço" required>
+                                        <span id="erro_enderecoup" class="help-inline text-warning"></span>
+                                    </div>
+
+                                    <div class="form-row">
+                                        <div class="form-group col-md-6">
+                                            <label class="control-label" for="input_telefone_contato">Telefone</label>
+                                            <input id="input_telefone_contato" class="form-control" name="telefone"
+                                                type="text" placeholder="Telefone" required>
+                                            <span id="erro_telefoneup" class="help-inline text-warning"></span>
                                         </div>
-                                        <div class="control-group ">
-                                            <label class="control-label">Endereço</label>
-                                            <div class="controls">
-                                                <input size="80" id="input_endereco_contato" class="form-control"
-                                                    name="endereco" type="text" placeholder="Endereço" required="">
-                                                <span id="erro_enderecoup" class="help-inline text-warning"></span>
-                                            </div>
+                                        <div class="form-group col-md-6">
+                                            <label class="control-label" for="input_email_contato">Email</label>
+                                            <input id="input_email_contato" class="form-control" name="email" type="text"
+                                                placeholder="Email" required>
+                                            <span id="erro_email1up" class="help-inline text-warning"></span>
+                                            <span id="erro_email2up" class="help-inline text-warning"></span>
                                         </div>
-                                        <div class="form-row">
-                                            <div class="col">
-                                                <div class="control-group ">
-                                                    <label class="control-label">Telefone</label>
-                                                    <div class="controls">
-                                                        <input size="35" id="input_telefone_contato"
-                                                            class="form-control" name="telefone" type="text"
-                                                            placeholder="Telefone" required="">
-                                                        <span id="erro_telefoneup"
-                                                            class="help-inline text-warning"></span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="col">
-                                                <div class="control-group ">
-                                                    <label class="control-label">Email</label>
-                                                    <div class="controls">
-                                                        <input size="40" id="input_email_contato" class="form-control"
-                                                            name="email" type="text" placeholder="Email" required="">
-                                                        <span id="erro_email1up"
-                                                            class="help-inline text-warning"></span>
-                                                        <span id="erro_email2up"
-                                                            class="help-inline text-warning"></span>
-                                                    </div>
-                                                </div>
-                                            </div>
+                                    </div>
+
+                                    <div class="form-row">
+                                        <div class="form-group col-md-6">
+                                            <label class="control-label" for="select_tipo_contato">Tipo</label>
+                                            <select id="select_tipo_contato" name="tipo" class="form-control">
+                                                <option value="CLIENTE">CLIENTE</option>
+                                                <option value="ADMINISTRADOR">ADMINISTRADOR</option>
+                                            </select>
+                                            <span id="erro_tipoup" class="help-inline text-warning"></span>
                                         </div>
-                                        <div class="control-group ">
+                                        <div class="form-group col-md-6">
                                             <label class="control-label">Sexo</label>
-                                            <div class="controls">
-                                                <span id="erro_sexoup" class="help-inline text-warning"></span>
-                                                <div class="form-check">
-                                                    <p class="form-check-label">
-                                                        <input class="form-check-input" type="radio" name="sexo"
-                                                            value="M" id="sexo_M" /> Masculino
-                                                    </p>
-                                                </div>
-                                                <div class="form-check">
-                                                    <p class="form-check-label">
-                                                        <input class="form-check-input" type="radio" name="sexo"
-                                                            value="F" id="sexo_F" /> Feminino
-                                                    </p>
-                                                </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="sexo" value="M"
+                                                    id="sexo_M">
+                                                <label class="form-check-label" for="sexo_M">Masculino</label>
                                             </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="sexo" value="F"
+                                                    id="sexo_F">
+                                                <label class="form-check-label" for="sexo_F">Feminino</label>
+                                            </div>
+                                            <span id="erro_sexoup" class="help-inline text-warning"></span>
                                         </div>
+                                    </div>
                                 </form>
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
+                    <button id="btn_forcar_troca_senha" type="button" class="btn btn-warning mr-auto">Forçar troca de senha</button>
                     <button type="button" class="btn btn-secondary" data-dismiss="modal">Fechar</button>
                     <button id="btn_concluir_update_contato" type="button" class="btn btn-success">Atualizar</button>
                 </div>

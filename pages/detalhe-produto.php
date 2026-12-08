@@ -198,6 +198,11 @@ $vendasJson = json_encode($vendas);
                                 'erro'
                             );
                         } else {
+                            if (data.precisa_trocar_senha) {
+                                window.location.href = 'trocar-senha.php';
+                                return;
+                            }
+
                             if (data['tipo'] === 'CLIENTE') {
                                 window.location.href = window.location.href;
                             } else {

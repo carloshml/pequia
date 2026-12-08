@@ -78,6 +78,7 @@ atuais:
 | `20261208_0001_cria_tabela_sessoes.sql` | cria `sessoes` (sessões PHP no banco) |
 | `20261208_0002_amplia_usuarios_senha.sql` | leva `usuarios.senha` a `VARCHAR(255)` |
 | `20261208_0003_adiciona_vendas_observacao_vendedor.sql` | cria `vendas.observacao_vendedor` |
+| `20261208_0004_adiciona_usuarios_precisa_trocar_senha.sql` | cria `usuarios.precisa_trocar_senha` |
 
 O runner reconhece estruturas que já existem (coluna, índice ou tabela criados
 à mão) e marca a migração como aplicada. Nenhuma requisição altera schema:
@@ -117,6 +118,8 @@ Regras aplicadas junto com a sessão:
 - cadastro público sempre cria `CLIENTE` — só um administrador autenticado escolhe o perfil;
 - `compra-detalhe` só mostra a compra do próprio cliente;
 - ao excluir um usuário, as sessões dele são apagadas;
+- conta com troca de senha pendente é levada a `pages/trocar-senha.php` e não
+  acessa as demais páginas até definir a nova senha;
 - o `localStorage` não autoriza mais nada: o menu usa `window.USUARIO_SESSAO`,
   preenchido pelo servidor em `sessionJs()`.
 
@@ -130,6 +133,14 @@ pedir nada ao usuário.
 MD5 tem 32 caracteres e a coluna `usuarios.senha` nasceu como `VARCHAR(35)`,
 tamanho em que um hash bcrypt (60) seria truncado. A migração `0002` leva a
 coluna para `VARCHAR(255)`.
+
+O administrador pode exigir a troca no próximo login pelo botão **Forçar troca
+de senha** em `pages/usuarios-modulo.php`. A flag `precisa_trocar_senha` derruba
+as sessões abertas do usuário; depois do login, ele só acessa a tela de troca
+até gravar a nova senha.
+
+Na mesma tela o administrador altera o **tipo** do usuário (CLIENTE ou
+ADMINISTRADOR), mas não pode remover o próprio acesso de administrador.
 
 ## CSRF
 

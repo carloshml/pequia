@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS `usuarios` (
   `telefone` VARCHAR(35) COLLATE utf8_unicode_ci NOT NULL,
   `tipo` VARCHAR(35) COLLATE utf8_unicode_ci NOT NULL,
   `senha` VARCHAR(255) COLLATE utf8_unicode_ci NOT NULL,
+  `precisa_trocar_senha` TINYINT(1) NOT NULL DEFAULT 0,
   `email` VARCHAR(40) COLLATE utf8_unicode_ci NOT NULL,
   `sexo` VARCHAR(1) COLLATE utf8_unicode_ci NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;

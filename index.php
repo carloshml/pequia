@@ -42,6 +42,11 @@ $erro = isset($_GET['erro']) ? (int) $_GET['erro'] : 0;
                                 'erro'
                             );
                         } else {
+                            if (data.precisa_trocar_senha) {
+                                window.location.href = 'pages/trocar-senha.php';
+                                return;
+                            }
+
                             if (data['tipo'] === 'CLIENTE') {
                                 window.location.href = 'pages/loja.php';
                             } else {

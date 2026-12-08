@@ -7,96 +7,113 @@ exigirAdmin(true);
 
 header('Content-Type: application/json');
 
-if (!empty($_POST)) {
-    $id = $_POST['id'] ?? null;
-    $nome = $_POST['nome'] ?? '';
-    $endereco = $_POST['endereco'] ?? '';
-    $telefone = $_POST['telefone'] ?? '';
-    $email = $_POST['email'] ?? '';
-    $sexo = $_POST['sexo'] ?? '';
-    $login = $_POST['login'] ?? '';
+if (empty($_POST)) {
+    http_response_code(400);
+    echo json_encode(['valido' => false, 'msg' => 'Nada para atualizar.'], JSON_UNESCAPED_UNICODE);
+    exit;
+}
 
-    // Inicialização dos erros
-    $erros = [
-        'nome' => '',
-        'endereco' => '',
-        'telefone' => '',
-        'email' => '',
-        'sexo' => '',
-        'login' => ''
-    ];
+$id = (int) ($_POST['id'] ?? 0);
+$nome = trim((string) ($_POST['nome'] ?? ''));
+$endereco = trim((string) ($_POST['endereco'] ?? ''));
+$telefone = trim((string) ($_POST['telefone'] ?? ''));
+$email = trim((string) ($_POST['email'] ?? ''));
+$sexo = (string) ($_POST['sexo'] ?? '');
+$login = trim((string) ($_POST['login'] ?? ''));
+$tipo = strtoupper(trim((string) ($_POST['tipo'] ?? '')));
 
-    $valido = true;
+$erros = [
+    'nome' => '',
+    'endereco' => '',
+    'telefone' => '',
+    'email' => '',
+    'sexo' => '',
+    'login' => '',
+    'tipo' => '',
+];
 
-    // Validações
+$valido = true;
 
-    if (empty($id)) {
-        $erros['nome'] = 'Impossivel atualizar sem o ID';
-        $valido = false;
+if ($id <= 0) {
+    $erros['nome'] = 'Impossível atualizar sem o ID.';
+    $valido = false;
+}
+
+if ($nome === '') {
+    $erros['nome'] = 'Por favor digite o nome!';
+    $valido = false;
+}
+
+if ($email === '') {
+    $erros['email'] = 'Por favor digite o email!';
+    $valido = false;
+} elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    $erros['email'] = 'Por favor digite um email válido!';
+    $valido = false;
+}
+
+if ($endereco === '') {
+    $erros['endereco'] = 'Por favor digite o endereço!';
+    $valido = false;
+}
+
+if ($telefone === '') {
+    $erros['telefone'] = 'Por favor digite o telefone!';
+    $valido = false;
+}
+
+if ($sexo === '') {
+    $erros['sexo'] = 'Por favor selecione o sexo!';
+    $valido = false;
+}
+
+if ($login === '') {
+    $erros['login'] = 'Por favor preencha o login!';
+    $valido = false;
+}
+
+if (!in_array($tipo, ['ADMINISTRADOR', 'CLIENTE'], true)) {
+    $erros['tipo'] = 'Selecione o tipo de usuário.';
+    $valido = false;
+}
+
+$usuarioLogado = usuarioAtual();
+
+// Um administrador não pode se rebaixar e ficar sem nenhum acesso.
+if ($valido && $usuarioLogado !== null && (int) $usuarioLogado['id'] === $id && $tipo !== 'ADMINISTRADOR') {
+    $erros['tipo'] = 'Você não pode remover seu próprio acesso de administrador.';
+    $valido = false;
+}
+
+if (!$valido) {
+    echo json_encode(['valido' => false, 'erros' => $erros], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+try {
+    $pdo = Banco::conectar();
+    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+
+    $stmtTipo = $pdo->prepare('SELECT tipo FROM usuarios WHERE id = ?');
+    $stmtTipo->execute([$id]);
+    $tipoAnterior = (string) $stmtTipo->fetchColumn();
+
+    $sql = 'UPDATE usuarios SET nome = ?, endereco = ?, telefone = ?, email = ?, sexo = ?, login = ?, tipo = ? WHERE id = ?';
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([$nome, $endereco, $telefone, $email, $sexo, $login, $tipo, $id]);
+
+    // Mudança de perfil encerra as sessões: o usuário entra de novo com o novo papel.
+    if ($tipoAnterior !== '' && $tipoAnterior !== $tipo) {
+        $pdo->prepare('DELETE FROM sessoes WHERE usuario_id = ?')->execute([$id]);
     }
 
-    if (empty($nome)) {
-        $erros['nome'] = 'Por favor digite o nome!';
-        $valido = false;
-    }
+    Banco::desconectar();
 
-    if (empty($email)) {
-        $erros['email'] = 'Por favor digite o email!';
-        $valido = false;
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $erros['email'] = 'Por favor digite um email válido!';
-        $valido = false;
-    }
+    echo json_encode(['valido' => true, 'msg' => 'Dados atualizados com sucesso!'], JSON_UNESCAPED_UNICODE);
+} catch (PDOException $e) {
+    Banco::desconectar();
 
-    if (empty($endereco)) {
-        $erros['endereco'] = 'Por favor digite o endereço!';
-        $valido = false;
-    }
-
-    if (empty($telefone)) {
-        $erros['telefone'] = 'Por favor digite o telefone!';
-        $valido = false;
-    }
-
-    if (empty($sexo)) {
-        $erros['sexo'] = 'Por favor selecione o sexo!';
-        $valido = false;
-    }
-
-    if (empty($login)) {
-        $erros['login'] = 'Por favor preencha o login!';
-        $valido = false;
-    }
-
-    // Atualização no banco
-    if ($valido) {
-        try {
-            $pdo = Banco::conectar();
-            $sql = "UPDATE usuarios SET nome = ?, endereco = ?, telefone = ?, email = ?, sexo = ?, login = ? WHERE id = ?";
-            $stmt = $pdo->prepare($sql);
-            $stmt->execute([$nome, $endereco, $telefone, $email, $sexo, $login, (int) $id]);
-            Banco::desconectar();
-
-            echo json_encode([
-                'valido' => true,
-                'msg' => 'Dados atualizados com sucesso!'
-            ]);
-        } catch (PDOException $e) {
-            echo json_encode([
-                'valido' => false,
-                'msg' => 'Erro ao atualizar: ' . $e->getMessage()
-            ]);
-        }
-    } else {
-        // Retorno com erros
-        $response = ['valido' => false];
-        foreach ($erros as $campo => $mensagem) {
-            $response[] = [
-                'campo' => $campo,
-                'temErro' => !empty($mensagem),
-                'motivo' => $mensagem
-            ];
-        }
-        echo json_encode($response);
-    }
+    error_log('Pequiá/atualizar usuário: ' . $e->getMessage());
+    http_response_code(500);
+    echo json_encode(['valido' => false, 'msg' => 'Erro ao atualizar. Tente novamente.'], JSON_UNESCAPED_UNICODE);
 }
