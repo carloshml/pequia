@@ -2,7 +2,6 @@
 
 include_once(__DIR__ . '/../config/bd.class.php');
 include_once(__DIR__ . '/../config/api-config.php');
-require_once __DIR__ . '/../config/migracoes.php';
 include_once(__DIR__ . '/../modal/venda.php');
 include_once(__DIR__ . '/../modal/venda_item.php');
 
@@ -53,14 +52,9 @@ class VendaDao
      */
     public function buscarVendaPorId(int $id): ?Venda
     {
-        // Sem a coluna (ALTER bloqueado), a venda ainda abre: a observação
-        // fica vazia em vez de derrubar a consulta.
-        $temObservacao = garantirObservacaoVendedor();
-        $colunaObservacao = $temObservacao ? 'observacao_vendedor, ' : '';
-
         $pdo = Banco::conectar();
         $sql = "SELECT vendas.id, vendas.id_cliente, usuarios.nome AS nome_cliente, usuarios.telefone AS cliente_telefone,
-                   descricao, {$colunaObservacao}data_criacao, vl_total, fechada, status
+                   descricao, observacao_vendedor, data_criacao, vl_total, fechada, status
             FROM vendas
             INNER JOIN usuarios ON vendas.id_cliente = usuarios.id
             WHERE vendas.id = ?";
@@ -94,8 +88,6 @@ class VendaDao
     public function salvarObservacaoVendedor(int $vendaId, string $observacao): bool
     {
         try {
-            garantirObservacaoVendedor();
-
             $pdo = Banco::conectar();
             $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 

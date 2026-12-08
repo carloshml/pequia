@@ -1,7 +1,5 @@
 <?php
 
-require_once __DIR__ . '/../config/migracoes.php';
-
 class UsuariosDAO
 {
     public function verificarLoginEmUso($login)
@@ -180,12 +178,6 @@ class UsuariosDAO
         $legado = preg_match('/^[0-9a-f]{32}$/i', $hashAtual) === 1;
 
         if (!$legado && !password_needs_rehash($hashAtual, PASSWORD_DEFAULT)) {
-            return;
-        }
-
-        if (!garantirSenhaHash()) {
-            error_log('Pequiá/login: hash antigo mantido; usuarios.senha não comporta hash novo.');
-
             return;
         }
 

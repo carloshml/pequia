@@ -42,8 +42,6 @@ final class SessaoBanco implements SessionHandlerInterface, SessionUpdateTimesta
 
     private PDO $pdo;
 
-    private bool $tabelaVerificada = false;
-
     /** Usuário dono da sessão atual (coluna usuario_id). */
     private ?int $usuarioId = null;
 
@@ -61,7 +59,6 @@ final class SessaoBanco implements SessionHandlerInterface, SessionUpdateTimesta
         }
 
         $instancia = new self(Banco::conectar());
-        $instancia->garantirTabela();
         session_set_save_handler($instancia, true);
 
         self::$instancia = $instancia;
@@ -103,8 +100,6 @@ final class SessaoBanco implements SessionHandlerInterface, SessionUpdateTimesta
 
     public function open($savePath, $sessionName): bool
     {
-        $this->garantirTabela();
-
         return true;
     }
 
@@ -249,32 +244,6 @@ final class SessaoBanco implements SessionHandlerInterface, SessionUpdateTimesta
             error_log('Pequiá/sessão (updateTimestamp): ' . $e->getMessage());
 
             return false;
-        }
-    }
-
-    private function garantirTabela(): void
-    {
-        if ($this->tabelaVerificada) {
-            return;
-        }
-
-        $sql = 'CREATE TABLE IF NOT EXISTS ' . self::TABELA . ' (
-            id VARCHAR(128) NOT NULL,
-            usuario_id INT(11) UNSIGNED NULL,
-            dados MEDIUMTEXT NOT NULL,
-            ultimo_acesso INT(11) UNSIGNED NOT NULL,
-            ip VARCHAR(45) NULL,
-            user_agent VARCHAR(255) NULL,
-            PRIMARY KEY (id),
-            KEY idx_sessoes_usuario (usuario_id),
-            KEY idx_sessoes_acesso (ultimo_acesso)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
-
-        try {
-            $this->pdo->exec($sql);
-            $this->tabelaVerificada = true;
-        } catch (Throwable $e) {
-            error_log('Pequiá/sessão (tabela): ' . $e->getMessage());
         }
     }
 

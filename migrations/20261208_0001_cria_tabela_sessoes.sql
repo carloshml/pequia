@@ -1,8 +1,7 @@
--- Sessões do Pequiá (geridas por config/auth.php)
+-- Tabela de sessões usada por SessaoBanco (config/auth.php).
 --
--- A tabela é criada automaticamente na primeira requisição; este arquivo serve
--- para criar na mão (phpMyAdmin) ou versionar o schema.
-USE pequia;
+-- Antes ela era criada com CREATE TABLE IF NOT EXISTS em toda requisição;
+-- agora é responsabilidade desta migração.
 
 CREATE TABLE IF NOT EXISTS `sessoes` (
   `id` VARCHAR(128) NOT NULL,

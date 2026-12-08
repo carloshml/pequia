@@ -2,7 +2,6 @@
 require_once __DIR__ . '/../config/auth.php';
 require_once __DIR__ . '/../config/bd.class.php';
 require_once __DIR__ . '/../config/api-config.php';
-require_once __DIR__ . '/../config/migracoes.php';
 require_once __DIR__ . '/../modal/usuario.php';
 require_once __DIR__ . '/../dao/usuario-dao.php';
 
@@ -182,22 +181,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         //Inserindo no Banco:
         if ($valido) {
-            // O hash do password_hash() (bcrypt) tem 60 caracteres: a coluna
-            // precisa ser larga antes de gravar, senão o hash é truncado.
-            if (!garantirSenhaHash()) {
-                error_log('Pequiá/cadastro: usuarios.senha não comporta hash de senha.');
-
-                http_response_code(500);
-                echo json_encode(
-                    [
-                        'error' => [['valido' => 'false']],
-                        'mensagem' => 'O banco não está preparado para senhas seguras. Avise o administrador.',
-                    ],
-                    JSON_UNESCAPED_UNICODE
-                );
-                exit;
-            }
-
+            // usuarios.senha é VARCHAR(255) desde a migração 0002.
             $hashSenha = password_hash($senhaTexto, PASSWORD_DEFAULT);
 
             if ($hashSenha === false) {
