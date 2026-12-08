@@ -53,7 +53,8 @@ class VendaDao
     public function buscarVendaPorId(int $id): ?Venda
     {
         $pdo = Banco::conectar();
-        $sql = "SELECT vendas.id, vendas.id_cliente, usuarios.nome AS nome_cliente, usuarios.telefone AS cliente_telefone,
+        $sql = "SELECT vendas.id, vendas.id_cliente, usuarios.nome AS nome_cliente,
+                   usuarios.telefone AS cliente_telefone, usuarios.endereco AS cliente_endereco,
                    descricao, observacao_vendedor, data_criacao, vl_total, fechada, status
             FROM vendas
             INNER JOIN usuarios ON vendas.id_cliente = usuarios.id
@@ -72,6 +73,7 @@ class VendaDao
         $venda->id_cliente = $row['id_cliente'];
         $venda->nome_cliente = $row['nome_cliente'];
         $venda->cliente_telefone = $row['cliente_telefone'];
+        $venda->cliente_endereco = $row['cliente_endereco'] ?? '';
         $venda->descricao = $row['descricao'];
         $venda->observacao_vendedor = $row['observacao_vendedor'] ?? null;
         $venda->data_criacao = $row['data_criacao'];

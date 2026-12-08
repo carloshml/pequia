@@ -10,6 +10,9 @@ include_once('componente-login.php');
 $venda_id = isset($_GET['venda_id']) ? (int) $_GET['venda_id'] : 0;
 $observacaoStatus = isset($_GET['observacao']) ? (int) $_GET['observacao'] : -1;
 
+$vendaAtual = $venda_id > 0 ? (new VendaDAO())->buscarVendaPorId($venda_id) : null;
+$statusAtual = $vendaAtual?->status ?? 'ABERTA';
+
 $observacaoMensagem = match ($observacaoStatus) {
     1 => ['texto' => 'Observação do vendedor salva.', 'tipo' => 'sucesso'],
     0 => ['texto' => 'Não foi possível salvar a observação.', 'tipo' => 'erro'],
@@ -72,9 +75,11 @@ $observacaoMensagem = match ($observacaoStatus) {
 
                     <label for="status" class="mr-2">Alterar Status:</label>
                     <select name="status" id="status" class="form-control mr-2">
-                        <option value="ABERTA">ABERTA</option>
-                        <option value="FECHADA">FECHADA</option>
-                        <option value="CANCELADA">CANCELADA</option>
+                        <?php foreach (['ABERTA', 'FECHADA', 'CANCELADA'] as $opcao): ?>
+                            <option value="<?= $opcao ?>" <?= $statusAtual === $opcao ? 'selected' : '' ?>>
+                                <?= $opcao ?>
+                            </option>
+                        <?php endforeach; ?>
                     </select>
 
                     <button type="submit" class="btn btn-primary">Atualizar</button>

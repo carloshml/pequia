@@ -61,6 +61,8 @@ class VendaController
         echo '      <p><strong>Cliente:</strong> ' . htmlspecialchars((string) $venda->nome_cliente) . '</p>';
         echo '      <p><strong>Status:</strong> <span class="badge ' . $badgeClass . '">' . htmlspecialchars($status) . '</span></p>';
         echo '      <p><strong>Telefone:</strong> ' . htmlspecialchars((string) $venda->cliente_telefone) . '</p>';
+        $enderecoEntrega = trim((string) ($venda->cliente_endereco ?? ''));
+        echo '      <p><strong>Endereço de entrega:</strong> ' . htmlspecialchars($enderecoEntrega !== '' ? $enderecoEntrega : '—') . '</p>';
         echo '      <p><strong>Data da Compra:</strong> ' . date('d/m/Y', strtotime((string) $venda->data_criacao)) . '</p>';
         echo '      <p><strong>Valor Total:</strong> R$ ' . number_format((float) $venda->vl_total, 2, ',', '.') . '</p>';
         echo '      <div class="form-group">';

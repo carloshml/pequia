@@ -5,6 +5,7 @@ class Venda
     public $id_cliente;
     public $nome_cliente;
     public $cliente_telefone;
+    public $cliente_endereco;
     public $descricao;
     public $observacao_vendedor;
     public $data_criacao;
