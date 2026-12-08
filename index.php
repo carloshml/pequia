@@ -20,7 +20,7 @@ $erro = isset($_GET['erro']) ? (int) $_GET['erro'] : 0;
     <script src="assets/fontawesome-free-5.15.1-web/js/all.js" crossorigin="anonymous"></script>
 
     <link href="assets/css/styles.css" rel="stylesheet" />
-    <link href="assets/css/estilo.css?v=6" rel="stylesheet" />
+    <link href="assets/css/estilo.css?v=7" rel="stylesheet" />
     <script src="assets/js/script-local.js?v=2"></script>
     <script src="pages/funcoes-sistema.js?v=3"></script>
     <?php echo sessionJs(); ?>

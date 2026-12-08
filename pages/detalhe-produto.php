@@ -53,7 +53,7 @@ $vendasJson = json_encode($vendas);
     <script src="../assets/fontawesome-free-5.15.1-web/js/all.js" crossorigin="anonymous"></script>
     <!-- Core theme CSS (includes Bootstrap)-->
     <link href="../assets/css/styles.css" rel="stylesheet" />
-    <link href="../assets/css/estilo.css?v=6" rel="stylesheet" />
+    <link href="../assets/css/estilo.css?v=7" rel="stylesheet" />
     <script src="../assets/js/script-local.js?v=2"></script>
     <?php echo sessionJs(); ?>
     <script language="JavaScript" src="funcoes-sistema.js?v=3"></script>
@@ -67,47 +67,106 @@ $vendasJson = json_encode($vendas);
             const produtos = <?= $vendasJson ?>;
             let produtosEscrito = '';
 
+            function escaparHtml(texto) {
+                return String(texto).replace(/[&<>"']/g, function (caractere) {
+                    return {
+                        '&': '&amp;',
+                        '<': '&lt;',
+                        '>': '&gt;',
+                        '"': '&quot;',
+                        "'": '&#39;'
+                    }[caractere];
+                });
+            }
+
+            function formatarMoeda(valor) {
+                return Number(valor || 0).toLocaleString('pt-BR', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+            }
+
             function mostrarProdutos() {
+                const lista = document.getElementById('descricao_compra');
+                const total = document.getElementById('carrinho-total-valor');
+                const painel = document.getElementById('painel-compra');
+                const revisar = document.getElementById('carrinho-revisar');
+
+                if (!produtos.length) {
+                    lista.innerHTML =
+                        '<div class="carrinho-vazio">' +
+                        '<i class="fas fa-shopping-cart"></i>' +
+                        '<p class="mb-0">Seu carrinho está vazio.</p>' +
+                        '</div>';
+                    total.textContent = 'R$ 0,00';
+                    revisar.classList.add('d-none');
+                    painel.style.display = 'flex';
+                    return;
+                }
+
+                let soma = 0;
                 produtosEscrito = '';
-                produtos.forEach(element => {
+
+                produtos.forEach(function (element) {
+                    const valor = Number(element.vl_total) || 0;
+                    soma += valor;
+
+                    const acao = '../controllers/adicionar_venda_item.php' +
+                        '?id_produto=' + encodeURIComponent(element.id_produto) +
+                        '&preco_venda=' + encodeURIComponent(element.preco_venda) +
+                        '&com_abrir_compra=1' +
+                        '&nome_produto=' + encodeURIComponent(element.titulo);
+
                     produtosEscrito +=
-                        '<div> Produto: ' + element.titulo + '</div>' +
-                        '<div> quantade:' +
-                        '<input  style="display:table-cell; width:25%;" id="quantidade" value="' +
-                        element.quantidade + '" name="quantidade" class="form-control" required>' +
-                        '<form style="display: inline;" method="post"  action="../controllers/adicionar_venda_item.php?' +
-                        'id_produto=' + element.id_produto +
-                        '&preco_venda=' + element.preco_venda +
-                        '&com_abrir_compra=1' +
-                        '&titulo=' + element.titulo + '">' +
-                        '<input   type="hidden"  id="quantidade" value="' +
-                        (-1) + '" name="quantidade" class="form-control" required>' +
-                        '<button class="btn btn-primary"> <strong>  - </strong>  </button>' +
+                        '<div class="carrinho-item">' +
+                        '<div class="carrinho-item-topo">' +
+                        '<span class="carrinho-item-nome">' + escaparHtml(element.titulo) + '</span>' +
+                        '<span class="carrinho-item-total">R$ ' + formatarMoeda(valor) + '</span>' +
+                        '</div>' +
+                        '<div class="carrinho-item-acoes">' +
+                        '<form method="post" action="' + acao + '">' +
+                        '<input type="hidden" name="quantidade" value="-1">' +
+                        '<button type="submit" class="carrinho-btn carrinho-menos" aria-label="Diminuir quantidade">' +
+                        '<i class="fas fa-minus"></i>' +
+                        '</button>' +
                         '</form>' +
-                        '<form  style="display: inline;" method="post"  action="../controllers/adicionar_venda_item.php?' +
-                        'id_produto=' + element.id_produto +
-                        '&preco_venda=' + element.preco_venda +
-                        '&com_abrir_compra=1' +
-                        '&titulo=' + element.titulo + '">' +
-                        '<input   type="hidden"  id="quantidade" value="' +
-                        1 + '" name="quantidade" class="form-control" required>' +
-                        '<button class="btn btn-primary"> <strong>  + </strong>  </button>' +
+                        '<span class="carrinho-quantidade">' + escaparHtml(element.quantidade) + '</span>' +
+                        '<form method="post" action="' + acao + '">' +
+                        '<input type="hidden" name="quantidade" value="1">' +
+                        '<button type="submit" class="carrinho-btn carrinho-mais" aria-label="Aumentar quantidade">' +
+                        '<i class="fas fa-plus"></i>' +
+                        '</button>' +
                         '</form>' +
                         '</div>' +
-                        '<div> total R$ ' + trunc10(element.vl_total, -2) + '</div>' +
-                        '<hr>';
+                        '</div>';
                 });
-                document.getElementById('descricao_compra').innerHTML = produtosEscrito;
-                document.getElementById('painel-compra').style.display = 'block';
+
+                lista.innerHTML = produtosEscrito;
+                total.textContent = 'R$ ' + formatarMoeda(soma);
+                revisar.classList.remove('d-none');
+                painel.style.display = 'flex';
+            }
+
+            function fecharPainel() {
+                document.getElementById('painel-compra').style.display = 'none';
             }
 
             $('.btn_ver_compra').click(function () {
-                console.log('produtos', produtos);
                 mostrarProdutos();
             });
 
-            $('#btn-fechar-painel-compra').click(function () {
-                document.getElementById('painel-compra').style.display = 'none';
+            $('#btn-fechar-painel-compra').click(fecharPainel);
+
+            $('#painel-compra').on('click', function (evento) {
+                if (evento.target === this) {
+                    fecharPainel();
+                }
+            });
+
+            $(document).keydown(function (evento) {
+                if (evento.key === 'Escape') {
+                    fecharPainel();
+                }
             });
 
             if (<?= $com_abrir_compra ?> > 0) {
@@ -177,30 +236,36 @@ $vendasJson = json_encode($vendas);
         document.getElementById('page-top').innerHTML = nav() + a;
     </script>
     <div class="modal-overlay" id="painel-compra">
-        <div class="modal-content-total">
+        <div class="modal-content-total" role="dialog" aria-modal="true" aria-labelledby="painel-compra-titulo">
             <div class="modal-header">
-                <h4>Produtos:</h4>
-                <button id="btn-fechar-painel-compra" class="modal-close">&times;</button>
+                <h4 id="painel-compra-titulo"><i class="fas fa-shopping-cart mr-2"></i>Seu carrinho</h4>
+                <button type="button" id="btn-fechar-painel-compra" class="modal-close" aria-label="Fechar">&times;</button>
             </div>
-            <div id="descricao_compra">
+            <div id="descricao_compra" class="carrinho-lista">
                 <!-- Conteúdo dinâmico aqui -->
             </div>
             <div class="modal-footer">
-                <a href="venda-finalizar.php" class="btn-total btn-success">Revisar</a>
+                <div class="carrinho-total">
+                    <span>Total</span>
+                    <strong id="carrinho-total-valor">R$ 0,00</strong>
+                </div>
+                <a href="venda-finalizar.php" id="carrinho-revisar" class="btn-total btn-success">Revisar</a>
             </div>
         </div>
     </div>
     <section>
-        <div class="row">
-            <div class="col-2">
-            </div>
-            <div class="col">
-                <?php
-                $produto = new ProdutoController();
-                $produto->buscarProdutoParaVenda($id_produto, $usuarioLogado);
-                ?>
-            </div>
-            <div class="col-2">
+        <div class="container">
+            <div class="row">
+                <div class="col-2">
+                </div>
+                <div class="col">
+                    <?php
+                    $produto = new ProdutoController();
+                    $produto->buscarProdutoParaVenda($id_produto, $usuarioLogado);
+                    ?>
+                </div>
+                <div class="col-2">
+                </div>
             </div>
         </div>
     </section>

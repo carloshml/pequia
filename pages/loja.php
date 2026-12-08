@@ -22,7 +22,7 @@ $mesangem = isset($_GET['mesangem']) && is_string($_GET['mesangem']) ? $_GET['me
     <script src="../assets/fontawesome-free-5.15.1-web/js/all.js" crossorigin="anonymous"></script>
     <!-- Core theme CSS (includes Bootstrap)-->
     <link href="../assets/css/styles.css" rel="stylesheet" />
-    <link href="../assets/css/estilo.css?v=6" rel="stylesheet" />
+    <link href="../assets/css/estilo.css?v=7" rel="stylesheet" />
     <script src="../assets/js/script-local.js?v=2"></script>
     <?php echo sessionJs(); ?>
     <script language="JavaScript" src="funcoes-sistema.js?v=3"></script>
