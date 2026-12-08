@@ -58,6 +58,18 @@ CREATE TABLE IF NOT EXISTS `vendas_itens` (
     ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS `sessoes` (
+  `id` VARCHAR(128) NOT NULL,
+  `usuario_id` INT(11) UNSIGNED NULL,
+  `dados` MEDIUMTEXT NOT NULL,
+  `ultimo_acesso` INT(11) UNSIGNED NOT NULL,
+  `ip` VARCHAR(45) NULL,
+  `user_agent` VARCHAR(255) NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_sessoes_usuario` (`usuario_id`),
+  KEY `idx_sessoes_acesso` (`ultimo_acesso`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- 👤 Seed admin user
 INSERT INTO `usuarios` (`nome`, `login`, `endereco`, `telefone`, `senha`, `email`, `sexo`, `tipo`)
 VALUES ('Carlos', 'carlos', 'casa', '6663356', '827ccb0eea8a706c4c34a16891f84e7b', 'lala@gmail.com', 'M', 'ADMINISTRADOR');
