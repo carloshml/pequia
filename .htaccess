@@ -1,0 +1,20 @@
+# Pequiá — arquivos que nunca devem ser servidos diretamente pela web.
+#
+# O Apache daqui está com AllowOverride All em htdocs, então este arquivo é
+# lido. Com um document root em public/ (próximo passo), quase nada disso
+# precisaria existir.
+
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # .git, credenciais, código interno e migrações
+    RewriteRule ^(?:\.git|\.env|config|dao|modal|migrations|bin|vendor)(?:/|$) - [F,L,NC]
+</IfModule>
+
+<IfModule mod_authz_core.c>
+    <FilesMatch "\.(sql|env|log|ini|lock)$">
+        Require all denied
+    </FilesMatch>
+</IfModule>
