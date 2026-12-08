@@ -9,6 +9,12 @@ include_once('componente-login.php');
 
 $venda_id = isset($_GET['venda_id']) ? (int) $_GET['venda_id'] : 0;
 $observacaoStatus = isset($_GET['observacao']) ? (int) $_GET['observacao'] : -1;
+
+$observacaoMensagem = match ($observacaoStatus) {
+    1 => ['texto' => 'Observação do vendedor salva.', 'tipo' => 'sucesso'],
+    0 => ['texto' => 'Não foi possível salvar a observação.', 'tipo' => 'erro'],
+    default => null,
+};
 ?>
 
 <!DOCTYPE html>
@@ -26,13 +32,25 @@ $observacaoStatus = isset($_GET['observacao']) ? (int) $_GET['observacao'] : -1;
     <script src="../assets/fontawesome-free-5.15.1-web/js/all.js" crossorigin="anonymous"></script>
     <!-- Core theme CSS (includes Bootstrap)-->
     <link href="../assets/css/styles.css" rel="stylesheet" />
-    <link href="../assets/css/estilo.css" rel="stylesheet" />
+    <link href="../assets/css/estilo.css?v=7" rel="stylesheet" />
     <script src="../assets/js/script-local.js?v=2"></script>
+    <script src="funcoes-sistema.js?v=3"></script>
     <?php echo sessionJs(); ?>
+    <?php if ($observacaoMensagem !== null): ?>
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                escreverMensagemNaTela(
+                    <?= json_encode($observacaoMensagem['texto'], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+                    <?= json_encode($observacaoMensagem['tipo']) ?>
+                );
+            });
+        </script>
+    <?php endif; ?>
 </head>
 
 
 <body id="page-top">
+    <div id="mensagem-upload" class="text-center"></div>
     <!-- Navigation-->
     <script>
         const a = document.getElementById('page-top').innerHTML;
@@ -63,12 +81,6 @@ $observacaoStatus = isset($_GET['observacao']) ? (int) $_GET['observacao'] : -1;
                 </form>
             </div>
         </div>
-
-        <?php if ($observacaoStatus === 1): ?>
-            <div class="alert alert-success" role="alert">Observação do vendedor salva.</div>
-        <?php elseif ($observacaoStatus === 0): ?>
-            <div class="alert alert-danger" role="alert">Não foi possível salvar a observação.</div>
-        <?php endif; ?>
 
         <!-- Conteúdo da venda -->
         <div>
