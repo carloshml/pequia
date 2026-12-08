@@ -22,6 +22,7 @@ $erro = isset($_GET['erro']) ? (int) $_GET['erro'] : 0;
     <link href="assets/css/styles.css" rel="stylesheet" />
     <link href="assets/css/estilo.css" rel="stylesheet" />
     <script src="assets/js/script-local.js?v=2"></script>
+    <script src="pages/funcoes-sistema.js?v=2"></script>
     <?php echo sessionJs(); ?>
     <script type="text/javascript">
 
@@ -36,7 +37,10 @@ $erro = isset($_GET['erro']) ? (int) $_GET['erro'] : 0;
                     data: dadosLogin,
                     success: function (data) {
                         if (!data.id) {
-                            $('#mensagem-login').html('Usuário ou senha incorretos');
+                            escreverMensagemNaTela(
+                                (data && data.mensagem) || 'Usuário ou senha incorretos',
+                                'erro'
+                            );
                         } else {
                             if (data['tipo'] === 'CLIENTE') {
                                 window.location.href = 'pages/loja.php';
@@ -45,8 +49,12 @@ $erro = isset($_GET['erro']) ? (int) $_GET['erro'] : 0;
                             }
                         }
                     },
-                    error: function () {
-                        $('#mensagem-login').html('Não foi possível entrar. Recarregue a página e tente de novo.');
+                    error: function (xhr) {
+                        const resposta = xhr.responseJSON;
+                        escreverMensagemNaTela(
+                            (resposta && resposta.erro) || 'Não foi possível entrar. Recarregue a página e tente de novo.',
+                            'erro'
+                        );
                     }
                 })
             })
@@ -62,6 +70,7 @@ $erro = isset($_GET['erro']) ? (int) $_GET['erro'] : 0;
 </head>
 
 <body id="page-top">
+    <div id="mensagem-upload" class="text-center"></div>
     <?php if ($erro === 1 || $erro === 2): ?>
         <div class="alert alert-warning text-center mb-0" role="alert" style="margin-top: 56px;">
             <?= $erro === 2

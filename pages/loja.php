@@ -25,7 +25,7 @@ $mesangem = isset($_GET['mesangem']) && is_string($_GET['mesangem']) ? $_GET['me
     <link href="../assets/css/estilo.css" rel="stylesheet" />
     <script src="../assets/js/script-local.js?v=2"></script>
     <?php echo sessionJs(); ?>
-    <script language="JavaScript" src="funcoes-sistema.js"></script>
+    <script language="JavaScript" src="funcoes-sistema.js?v=2"></script>
     <script type="text/javascript">
         document.addEventListener("DOMContentLoaded", function () {
             const mesangem = <?= json_encode($mesangem) ?>;
@@ -42,7 +42,10 @@ $mesangem = isset($_GET['mesangem']) && is_string($_GET['mesangem']) ? $_GET['me
                     data: dadosLogin,
                     success: function (data) {
                         if (!data.id) {
-                            $('#mensagem-login').html('Usuário ou senha incorretos');
+                            escreverMensagemNaTela(
+                                (data && data.mensagem) || 'Usuário ou senha incorretos',
+                                'erro'
+                            );
                         } else {
                             if (data['tipo'] === 'CLIENTE') {
                                 window.location.href = window.location.href;
@@ -51,8 +54,12 @@ $mesangem = isset($_GET['mesangem']) && is_string($_GET['mesangem']) ? $_GET['me
                             }
                         }
                     },
-                    error: function () {
-                        $('#mensagem-login').html('Não foi possível entrar. Recarregue a página e tente de novo.');
+                    error: function (xhr) {
+                        const resposta = xhr.responseJSON;
+                        escreverMensagemNaTela(
+                            (resposta && resposta.erro) || 'Não foi possível entrar. Recarregue a página e tente de novo.',
+                            'erro'
+                        );
                     }
                 })
             });
