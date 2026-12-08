@@ -18,14 +18,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         // Rota pública: usada no cadastro para avisar sobre login repetido.
         $usuario_dao = new UsuariosDAO();
         $usuario_dao->verificarLoginEmUso((string) ($_GET['login'] ?? ''));
+    } else if ($atualizarUsuarios) {
+        exigirAdmin(true);
+        $usuario_dao = new UsuariosDAO();
+
+        $pagina = max(1, (int) ($_GET['pagina'] ?? 1));
+        $porPagina = 10;
+        $total = $usuario_dao->contarUsuarios();
+        $paginas = max(1, (int) ceil($total / $porPagina));
+        $pagina = min($pagina, $paginas);
+
+        $usuarios = $usuario_dao->atualizar($porPagina, ($pagina - 1) * $porPagina);
+
+        echo json_encode([
+            'usuarios' => $usuarios,
+            'pagina' => $pagina,
+            'paginas' => $paginas,
+            'total' => $total,
+        ], JSON_UNESCAPED_UNICODE);
     } else if ($contarUsuarios) {
         exigirAdmin(true);
         $usuario_dao = new UsuariosDAO();
         $usuario_dao->numeroTotal();
-    } else if ($atualizarUsuarios) {
-        exigirAdmin(true);
-        $usuario_dao = new UsuariosDAO();
-        $usuario_dao->atualizar();
     } else if (!empty($_GET['id'])) {
         exigirAdmin(true);
         $usuario_dao = new UsuariosDAO();

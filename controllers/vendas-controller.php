@@ -147,10 +147,13 @@ class VendaController
     }
 
 
-    public function buscarVendas()
+    public function buscarVendas(int $pagina = 1, int $porPagina = 8)
     {
         $vendaDAO = new VendaDAO();
-        $vendas = $vendaDAO->buscarVendas();
+        $total = $vendaDAO->contarVendas();
+        $paginas = max(1, (int) ceil($total / $porPagina));
+        $pagina = min(max(1, $pagina), $paginas);
+        $vendas = $vendaDAO->buscarVendas($porPagina, ($pagina - 1) * $porPagina);
         echo '<div class="container mt-4">';
         echo '<table class="table table-bordered table-hover">';
         echo '  <thead class="thead-dark">';
@@ -171,6 +174,37 @@ class VendaController
         echo '  </tbody>';
         echo '</table>';
         echo '</div>';
+        $this->renderPaginacaoVendas($pagina, $paginas);
+    }
+
+    private function renderPaginacaoVendas(int $pagina, int $paginas): void
+    {
+        if ($paginas <= 1) {
+            return;
+        }
+
+        $link = function (int $numero, string $rotulo, bool $ativo, bool $desabilitado): string {
+            $classes = 'page-item' . ($ativo ? ' active' : '') . ($desabilitado ? ' disabled' : '');
+
+            if ($desabilitado || $ativo) {
+                return '<li class="' . $classes . '"><span class="page-link">' . $rotulo . '</span></li>';
+            }
+
+            return '<li class="' . $classes . '"><a class="page-link" href="?pagina=' . $numero . '">'
+                . $rotulo . '</a></li>';
+        };
+
+        echo '<nav class="mt-3" aria-label="Paginação de vendas">';
+        echo '<ul class="pagination pagination-sm justify-content-center mb-0">';
+        echo $link($pagina - 1, '&laquo;', false, $pagina <= 1);
+
+        for ($numero = 1; $numero <= $paginas; $numero++) {
+            echo $link($numero, (string) $numero, $numero === $pagina, false);
+        }
+
+        echo $link($pagina + 1, '&raquo;', false, $pagina >= $paginas);
+        echo '</ul>';
+        echo '</nav>';
     }
 
 

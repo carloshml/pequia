@@ -209,6 +209,10 @@ include_once('componente-login.php');
                                 </table>
                             </div>
                         </div>
+
+                        <nav class="mt-3" aria-label="Paginação de usuários">
+                            <ul class="pagination pagination-sm justify-content-center mb-0" id="paginacao_usuarios"></ul>
+                        </nav>
                     </div>
                 </div>
             </div>
@@ -237,45 +241,86 @@ include_once('componente-login.php');
             }
         }
 
-        function atualizarContatos() {
-            fetch('../controllers/usuarios-controller.php?atulizar-usuarios=true')
-                .then(function (resposta) {
-                    return resposta.json();
-                })
-                .then(function (usuarios) {
-                    let textoUsu = '';
+        let paginaUsuarios = 1;
+        let paginasUsuarios = 1;
 
-                    usuarios.forEach(function (usuario) {
-                        const nomeIniciais = usuario.nome.split(' ').map(function (n) {
-                            return n[0];
-                        }).join('').toUpperCase();
-                        const tipoBadge = usuario.tipo === 'ADMINISTRADOR'
-                            ? '<span class="badge badge-admin">ADMIN</span>'
-                            : '<span class="badge badge-client">CLIENTE</span>';
-                        const pendenteBadge = usuario.precisa_trocar_senha
-                            ? ' <span class="badge bg-warning text-dark" title="Troca de senha pendente">senha</span>'
-                            : '';
+        function renderizarPaginacaoUsuarios() {
+            const lista = document.getElementById('paginacao_usuarios');
 
-                        textoUsu += '<tr>';
-                        textoUsu += '<td>' + usuario.id + '</td>';
-                        textoUsu += '<td><div class="user-avatar">' + nomeIniciais.substring(0, 2) + '</div>' + usuario.nome + '</td>';
-                        textoUsu += '<td>' + usuario.login + '</td>';
-                        textoUsu += '<td>' + (usuario.endereco || '-') + '</td>';
-                        textoUsu += '<td><div>' + (usuario.telefone || '-') + '</div><small class="text-muted">' + usuario.email + '</small></td>';
-                        textoUsu += '<td>' + tipoBadge + pendenteBadge + '</td>';
-                        textoUsu += '<td>';
-                        textoUsu += '<a class="btn btn-info btn-table btn_ler_contato" id="btnrd_' + usuario.id + '" data-bs-toggle="modal" data-bs-target="#modal_read" title="Visualizar"><i class="fas fa-eye"></i></a>';
-                        textoUsu += '<a class="btn btn-warning btn-table btn_update_contato" id="btnupdt_' + usuario.id + '" data-bs-toggle="modal" data-bs-target="#modal_update" title="Editar"><i class="fas fa-edit"></i></a>';
-                        textoUsu += '<a class="btn btn-danger btn-table btn_apaga_contato" id="btndlt_' + usuario.id + '" data-bs-toggle="modal" data-bs-target="#modal_delete" title="Excluir"><i class="fas fa-trash"></i></a>';
-                        textoUsu += '</td>';
-                        textoUsu += '</tr>';
-                    });
+            if (!lista) {
+                return;
+            }
 
-                    document.getElementById('todo_contatos').innerHTML = textoUsu;
-                })
-                .catch(function (erro) {
-                    console.error('Erro ao listar usuários', erro);
+            if (paginasUsuarios <= 1) {
+                lista.innerHTML = '';
+                return;
+            }
+
+            const item = function (pagina, rotulo, ativo, desabilitado) {
+                return '<li class="page-item' + (ativo ? ' active' : '') + (desabilitado ? ' disabled' : '') + '">' +
+                    '<a class="page-link" href="#" data-pagina="' + pagina + '"' +
+                    (desabilitado ? ' tabindex="-1" aria-disabled="true"' : '') + '>' + rotulo + '</a></li>';
+            };
+
+            let html = item(paginaUsuarios - 1, '&laquo;', false, paginaUsuarios <= 1);
+
+            for (let numero = 1; numero <= paginasUsuarios; numero++) {
+                html += item(numero, String(numero), numero === paginaUsuarios, false);
+            }
+
+            html += item(paginaUsuarios + 1, '&raquo;', false, paginaUsuarios >= paginasUsuarios);
+            lista.innerHTML = html;
+        }
+
+        async function atualizarContatos(pagina = paginaUsuarios) {
+            try {
+                const resposta = await fetch(
+                    '../controllers/usuarios-controller.php?atulizar-usuarios=true&pagina=' + encodeURIComponent(pagina)
+                );
+                const dados = await resposta.json();
+                const usuarios = dados.usuarios || [];
+
+                paginaUsuarios = dados.pagina || 1;
+                paginasUsuarios = dados.paginas || 1;
+
+                if (usuarios.length === 0 && paginaUsuarios > 1) {
+                    await atualizarContatos(paginaUsuarios - 1);
+                    return;
+                }
+
+                let textoUsu = '';
+
+                usuarios.forEach(function (usuario) {
+                    const nomeIniciais = usuario.nome.split(' ').map(function (n) {
+                        return n[0];
+                    }).join('').toUpperCase();
+                    const tipoBadge = usuario.tipo === 'ADMINISTRADOR'
+                        ? '<span class="badge badge-admin">ADMIN</span>'
+                        : '<span class="badge badge-client">CLIENTE</span>';
+                    const pendenteBadge = usuario.precisa_trocar_senha
+                        ? ' <span class="badge bg-warning text-dark" title="Troca de senha pendente">senha</span>'
+                        : '';
+
+                    textoUsu += '<tr>';
+                    textoUsu += '<td>' + usuario.id + '</td>';
+                    textoUsu += '<td><div class="user-avatar">' + nomeIniciais.substring(0, 2) + '</div>' + usuario.nome + '</td>';
+                    textoUsu += '<td>' + usuario.login + '</td>';
+                    textoUsu += '<td>' + (usuario.endereco || '-') + '</td>';
+                    textoUsu += '<td><div>' + (usuario.telefone || '-') + '</div><small class="text-muted">' + usuario.email + '</small></td>';
+                    textoUsu += '<td>' + tipoBadge + pendenteBadge + '</td>';
+                    textoUsu += '<td>';
+                    textoUsu += '<a class="btn btn-info btn-table btn_ler_contato" id="btnrd_' + usuario.id + '" data-bs-toggle="modal" data-bs-target="#modal_read" title="Visualizar"><i class="fas fa-eye"></i></a>';
+                    textoUsu += '<a class="btn btn-warning btn-table btn_update_contato" id="btnupdt_' + usuario.id + '" data-bs-toggle="modal" data-bs-target="#modal_update" title="Editar"><i class="fas fa-edit"></i></a>';
+                    textoUsu += '<a class="btn btn-danger btn-table btn_apaga_contato" id="btndlt_' + usuario.id + '" data-bs-toggle="modal" data-bs-target="#modal_delete" title="Excluir"><i class="fas fa-trash"></i></a>';
+                    textoUsu += '</td>';
+                    textoUsu += '</tr>';
                 });
+
+                document.getElementById('todo_contatos').innerHTML = textoUsu;
+                renderizarPaginacaoUsuarios();
+            } catch (erro) {
+                console.error('Erro ao listar usuários', erro);
+            }
         }
 
         async function carregarUsuario(id, modo) {
@@ -446,7 +491,7 @@ include_once('componente-login.php');
 
                     if (validacao[0] && validacao[0].valido !== 'false') {
                         fecharModal('meu_modal');
-                        atualizarContatos();
+                        atualizarContatos(1);
                         return;
                     }
 
@@ -477,6 +522,25 @@ include_once('componente-login.php');
                     alert('Não foi possível cadastrar o usuário.');
                 }
             });
+
+            const paginacaoUsuarios = document.getElementById('paginacao_usuarios');
+
+            if (paginacaoUsuarios) {
+                paginacaoUsuarios.addEventListener('click', function (evento) {
+                    const link = evento.target.closest('a[data-pagina]');
+
+                    if (!link || link.closest('.disabled')) {
+                        return;
+                    }
+
+                    evento.preventDefault();
+                    const pagina = parseInt(link.getAttribute('data-pagina'), 10);
+
+                    if (pagina >= 1 && pagina <= paginasUsuarios && pagina !== paginaUsuarios) {
+                        atualizarContatos(pagina);
+                    }
+                });
+            }
 
             atualizarContatos();
         });    </script>

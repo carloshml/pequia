@@ -132,7 +132,7 @@ class VendaDao
     /**
      * @return Venda[]  // array of Venda objects
      */
-    public function buscarVendas(): array
+    public function buscarVendas(int $limite = 8, int $offset = 0): array
     {
         $vendas = [];
 
@@ -141,7 +141,13 @@ class VendaDao
             $sql = "SELECT vendas.id, vendas.id_cliente, usuarios.nome AS nome_cliente, descricao, data_criacao, vl_total, fechada, status, observacao_adicionada
                 FROM vendas
                 INNER JOIN usuarios ON vendas.id_cliente = usuarios.id
-                ORDER BY vendas.id DESC LIMIT 6;";
+                ORDER BY vendas.id DESC";
+
+            if ($limite > 0) {
+                $sql .= ' LIMIT ' . (int) $limite . ' OFFSET ' . max(0, (int) $offset);
+            }
+
+            $sql .= ';';
             $stmt = $pdo->prepare($sql);
             $stmt->execute();
 
@@ -165,6 +171,21 @@ class VendaDao
 
         Banco::desconectar();
         return $vendas;
+    }
+
+    public function contarVendas(): int
+    {
+        try {
+            $pdo = Banco::conectar();
+
+            return (int) $pdo->query('SELECT COUNT(*) FROM vendas')->fetchColumn();
+        } catch (Throwable $e) {
+            error_log('Pequiá/contar vendas: ' . $e->getMessage());
+
+            return 0;
+        } finally {
+            Banco::desconectar();
+        }
     }
 
     /**

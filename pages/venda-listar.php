@@ -41,8 +41,9 @@ include_once('componente-login.php');
         <h1> Vendas</h1>
         <div>
             <?php
+            $pagina = max(1, (int) ($_GET['pagina'] ?? 1));
             $vendaDAO = new VendaController();
-            $vendaDAO->buscarVendas();
+            $vendaDAO->buscarVendas($pagina);
             ?>
         </div>
     </div>

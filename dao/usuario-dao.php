@@ -72,13 +72,18 @@ class UsuariosDAO
         }
     }
 
-    public function atualizar()
+    public function atualizar(int $limite = 0, int $offset = 0): array
     {
+        $usuarios = [];
 
         try {
             $pdo = Banco::conectar();
             $sql = 'SELECT * FROM usuarios ORDER BY id DESC';
-            $usuarios = array();
+
+            if ($limite > 0) {
+                $sql .= ' LIMIT ' . (int) $limite . ' OFFSET ' . max(0, (int) $offset);
+            }
+
             foreach ($pdo->query($sql) as $data) {
                 $usuario = new Usuario();
                 $usuario->id = $data['id'];
@@ -90,17 +95,29 @@ class UsuariosDAO
                 $usuario->sexo = $data['sexo'];
                 $usuario->tipo = $data['tipo'];
                 $usuario->precisa_trocar_senha = (int) ($data['precisa_trocar_senha'] ?? 0);
-                array_push($usuarios, $usuario);
+                $usuarios[] = $usuario;
             }
-            echo json_encode($usuarios);
-            Banco::desconectar();
         } catch (\Throwable $th) {
-            echo 'Exceção capturada: ' . $th->getMessage() . "\n";
-            echo $th;
-            echo "<script type=\"text/javascript\">; 
-            console.log('Não moveu a imagem'); 
-            </script>";
-            //throw $th;
+            error_log('Pequiá/listar usuários: ' . $th->getMessage());
+        } finally {
+            Banco::desconectar();
+        }
+
+        return $usuarios;
+    }
+
+    public function contarUsuarios(): int
+    {
+        try {
+            $pdo = Banco::conectar();
+
+            return (int) $pdo->query('SELECT COUNT(*) FROM usuarios')->fetchColumn();
+        } catch (\Throwable $th) {
+            error_log('Pequiá/contar usuários: ' . $th->getMessage());
+
+            return 0;
+        } finally {
+            Banco::desconectar();
         }
     }
 
