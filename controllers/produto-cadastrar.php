@@ -16,6 +16,31 @@ exigirAdmin();
 const PRODUTO_IMAGEM_ENVIO_MAX = 20 * 1024 * 1024; // 20 MB
 
 /**
+ * Informa se o produto já tem uma foto gravada no banco.
+ *
+ * Usado na edição: a foto só é obrigatória quando o produto ainda não tem
+ * nenhuma, porque o formulário de edição pode manter a imagem atual.
+ */
+function produtoTemFoto(int $id): bool
+{
+    try {
+        $pdo = Banco::conectar();
+        $stmt = $pdo->prepare(
+            'SELECT fileFoto IS NOT NULL AND OCTET_LENGTH(fileFoto) > 0 FROM produtos WHERE id = ?'
+        );
+        $stmt->execute([$id]);
+        $temFoto = (bool) $stmt->fetchColumn();
+        Banco::desconectar();
+
+        return $temFoto;
+    } catch (PDOException $e) {
+        error_log('Pequiá/produto: ' . $e->getMessage());
+
+        return false;
+    }
+}
+
+/**
  * Encerra a requisição com uma página de erro legível, sem stack trace.
  */
 function produtoErro(string $mensagem, string $voltar): void
@@ -151,7 +176,8 @@ $voltar = $temEdicao === 1 && $id_produto > 0
 $imagemBytes = produtoImagemProcessada($voltar);
 
 $produto = trim((string) ($_POST['produto'] ?? ''));
-$preco_venda = (float) ($_POST['precovenda'] ?? 0);
+$precoInformado = trim((string) ($_POST['precovenda'] ?? ''));
+$preco_venda = 0.0;
 $subtitulo = trim((string) ($_POST['subtitulo'] ?? ''));
 $descricao = trim((string) ($_POST['descricao'] ?? ''));
 $tag1 = (string) ($_POST['tag1'] ?? '');
@@ -167,8 +193,25 @@ if ($produto === '') {
     produtoErro('Informe o nome do produto.', $voltar);
 }
 
+$precoNormalizado = str_replace(',', '.', $precoInformado);
+
+if ($precoInformado === '' || !is_numeric($precoNormalizado)) {
+    produtoErro('Informe o preço do produto.', $voltar);
+}
+
+$preco_venda = (float) $precoNormalizado;
+
+if ($preco_venda < 0) {
+    produtoErro('O preço do produto não pode ser negativo.', $voltar);
+}
+
 if ($temEdicao === 1 && $id_produto <= 0) {
     produtoErro('Produto inválido para edição.', $voltar);
+}
+
+// Publicar exige foto; editar só exige quando o produto ainda não tem uma.
+if ($imagemBytes === null && ($temEdicao === 0 || !produtoTemFoto($id_produto))) {
+    produtoErro('Envie uma foto do produto.', $voltar);
 }
 
 // Nada nesta requisição altera a sessão: grava agora e libera a sessão. Assim,

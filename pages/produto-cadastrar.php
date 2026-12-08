@@ -106,7 +106,7 @@ $id_produto = null;
                             <div class="mb-3">
                                 <label for="preco_venda" class="form-label">Preço (R$)</label>
                                 <input type="number" id="preco_venda" name="precovenda" class="form-control"
-                                    min="0" step="0.01" placeholder="0,00">
+                                    min="0" step="0.01" placeholder="0,00" required>
                             </div>
 
                             <h2 class="h6 text-muted mt-4 mb-3">Tags</h2>
@@ -149,7 +149,8 @@ $id_produto = null;
 
                             <div class="mt-3">
                                 <label for="imagem_file" class="form-label">Foto do produto</label>
-                                <input type="file" id="imagem_file" name="imagem" class="form-control" accept="image/*">
+                                <input type="file" id="imagem_file" name="imagem" class="form-control" accept="image/*"
+                                    required>
                                 <div class="form-text">
                                     JPG, PNG ou WebP até 20 MB. A imagem é redimensionada e compactada
                                     automaticamente antes de ir para o banco.

@@ -120,7 +120,7 @@ $fotoAtual = (string) ($dadosProduto['base64'] ?? '');
                             <div class="mb-3">
                                 <label for="preco_venda" class="form-label">Preço (R$)</label>
                                 <input type="number" id="preco_venda" name="precovenda" class="form-control"
-                                    min="0" step="0.01" value="<?= $valor('preco_venda') ?>">
+                                    min="0" step="0.01" value="<?= $valor('preco_venda') ?>" required>
                             </div>
 
                             <h2 class="h6 text-muted mt-4 mb-3">Tags</h2>
@@ -176,10 +176,14 @@ $fotoAtual = (string) ($dadosProduto['base64'] ?? '');
                             </div>
 
                             <div class="mt-3">
-                                <label for="imagem_file" class="form-label">Trocar a foto (opcional)</label>
-                                <input type="file" id="imagem_file" name="imagem" class="form-control" accept="image/*">
+                                <label for="imagem_file" class="form-label">
+                                    <?= $fotoAtual === '' ? 'Foto do produto' : 'Trocar a foto (opcional)' ?>
+                                </label>
+                                <input type="file" id="imagem_file" name="imagem" class="form-control" accept="image/*"
+                                    <?= $fotoAtual === '' ? 'required' : '' ?>>
                                 <div class="form-text">
-                                    Sem escolher um arquivo, a foto atual é mantida. JPG, PNG ou WebP até 20 MB.
+                                    <?= $fotoAtual === '' ? 'Obrigatória: este produto ainda não tem foto.' : 'Sem escolher um arquivo, a foto atual é mantida.' ?>
+                                    JPG, PNG ou WebP até 20 MB.
                                 </div>
                             </div>
                         </div>
