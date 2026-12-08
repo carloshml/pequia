@@ -1,11 +1,10 @@
 <?php
-session_start();
+require_once __DIR__ . '/config/auth.php';
 require_once('controllers/produto-controller.php');
-$usuario_nome = null;
-if (isset($_SESSION['usuario_nome'])) {
-    $usuario_nome = $_SESSION['usuario_nome'];
-}
-$erro = isset($_GET['erro']) ? $_GET['erro'] : 0;
+
+$usuarioSessao = usuarioAtual();
+$usuario_nome = $usuarioSessao['nome'] ?? null;
+$erro = isset($_GET['erro']) ? (int) $_GET['erro'] : 0;
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">
@@ -23,33 +22,17 @@ $erro = isset($_GET['erro']) ? $_GET['erro'] : 0;
     <link href="assets/css/styles.css" rel="stylesheet" />
     <link href="assets/css/estilo.css" rel="stylesheet" />
     <script src="assets/js/script-local.js"></script>
+    <?php echo sessionJs(); ?>
     <script type="text/javascript">
-
-        function sair() {
-            localStorage.setItem('id_usuario', '');
-            localStorage.setItem('usuario_login', '');
-            localStorage.setItem('email', '');
-            localStorage.setItem('usuario_nome', '');
-            localStorage.setItem('tipo', '');
-            window.location.href = 'controllers/sair.php';
-        }
 
         document.addEventListener("DOMContentLoaded", function () {
             $('#btn_login').click(function () {
                 const usuarioNovo = $('#form-login').serialize();
-                console.log('  usuarioNovo :::: ', usuarioNovo);
                 $.ajax({
                     url: 'controllers/usuarios-controller.php',
                     method: 'get',
                     data: usuarioNovo + '&tipo=CLIENTE',
                     success: function (data) {
-                        localStorage.setItem('id_usuario', data['id']);
-                        localStorage.setItem('usuario_login', data['login']);
-                        localStorage.setItem('email', data['email']);
-                        localStorage.setItem('usuario_nome', data['nome']);
-                        localStorage.setItem('tipo', data['tipo']);
-                        console.log('data', data.nome);
-                        console.log(' local host ', localStorage.getItem('usuario_nome'));
                         if (!data.id) {
                             $('#mensagem-login').html('Usuário ou senha incorretos');
                         } else {
@@ -67,6 +50,13 @@ $erro = isset($_GET['erro']) ? $_GET['erro'] : 0;
 </head>
 
 <body id="page-top">
+    <?php if ($erro === 1 || $erro === 2): ?>
+        <div class="alert alert-warning text-center mb-0" role="alert" style="margin-top: 56px;">
+            <?= $erro === 2
+                ? 'Acesso restrito: entre com uma conta de administrador.'
+                : 'Faça login para continuar.' ?>
+        </div>
+    <?php endif; ?>
     <!-- Floating elements for visual interest -->
     <div class="floating-element floating-1"></div>
     <div class="floating-element floating-2"></div>
@@ -87,7 +77,7 @@ $erro = isset($_GET['erro']) ? $_GET['erro'] : 0;
                 <ul class="navbar-nav ms-auto">
 
                     <?php
-                    if (!isset($_SESSION['usuario_nome'])) {
+                    if ($usuarioSessao === null) {
                         echo '  <li class="nav-item mx-0 mx-lg-1">
                                 <a class="nav-link py-3 px-0 px-lg-3 rounded js-scroll-trigger" aria-current="page" href="#"
                                     role="button" data-toggle="modal" data-target="#login-modal">
@@ -98,13 +88,22 @@ $erro = isset($_GET['erro']) ? $_GET['erro'] : 0;
                     ?>
 
                     <?php
-                    if (isset($_SESSION['usuario_nome'])) {
+                    if ($usuarioSessao !== null) {
+                        if (($usuarioSessao['tipo'] ?? '') === 'ADMINISTRADOR') {
+                            echo '<li class="nav-item mx-0 mx-lg-1">
+                                <a class="nav-link py-3 px-0 px-lg-3 rounded js-scroll-trigger" href="pages/home.php">
+                                    <i class="fas fa-home"></i> home
+                                </a>
+                            </li>';
+                        } else {
+                            echo '<li class="nav-item mx-0 mx-lg-1">
+                                <a class="nav-link py-3 px-0 px-lg-3 rounded js-scroll-trigger" href="pages/compra-listar.php">
+                                    <i class="fas fa-shopping-cart"></i> minhas compras
+                                </a>
+                            </li>';
+                        }
+
                         echo ' <li class="nav-item mx-0 mx-lg-1">
-                        <a class="nav-link py-3 px-0 px-lg-3 rounded js-scroll-trigger" href="pages/home.php">
-                            <i class="fas fa-home"></i> home
-                        </a>
-                        </li> 
-                        <li class="nav-item mx-0 mx-lg-1">
                                 <a class="nav-link py-3 px-0 px-lg-3 rounded js-scroll-trigger" onclick="sair()">
                                     <i class="fas fa-sign-out-alt"></i>sair
                                 </a>

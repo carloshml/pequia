@@ -1,9 +1,14 @@
 <?php
-session_start();
+require_once __DIR__ . '/../config/auth.php';
+
+// Publicar produto: somente administrador.
+exigirAdmin();
+
 include_once('../controllers/produto-controller.php');
 include_once('componente-login.php');
 $temEditar = 0;
 $response = '';
+$id_produto = null;
 
 ?>
 <!DOCTYPE html>
@@ -26,6 +31,7 @@ $response = '';
     <link href="../assets/css/styles.css" rel="stylesheet" />
     <link href="../assets/css/estilo.css" rel="stylesheet" />
     <script src="../assets/js/script-local.js"></script>
+    <?php echo sessionJs(); ?>
     <style>
         :root {
             --primary: #4361ee;
@@ -266,9 +272,6 @@ $response = '';
         }
     </style>
     <script type="text/javascript">
-        if (!localStorage.getItem('usuario_nome')) {
-            window.location.href = '../index.php?erro=1';
-        }
         document.addEventListener("DOMContentLoaded", function () {
             document.getElementById('imagem_file').addEventListener('change', function (event) {
                 const file = event.target.files[0];

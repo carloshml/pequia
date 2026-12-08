@@ -1,5 +1,9 @@
 <?php
-session_start();
+require_once __DIR__ . '/../config/auth.php';
+
+// Gerenciamento de usuários: somente administrador.
+exigirAdmin();
+
 include_once('componente-login.php');
 ?>
 <!DOCTYPE html>
@@ -18,6 +22,7 @@ include_once('componente-login.php');
     <link href="../assets/css/styles.css" rel="stylesheet" />
     <script src="../assets/js/jquery-3.5.1.min.js"></script>
     <script src="../assets/js/script-local.js"></script>
+    <?php echo sessionJs(); ?>
     <style>
         :root {
             --primary-color: #4e73df;

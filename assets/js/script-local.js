@@ -11,7 +11,7 @@
 function decimalAdjust(type, value, exp) {
   // If the exp is undefined or zero...
   if (typeof exp === 'undefined' || +exp === 0) {
-    return Arredondador[type](value);
+    return Math[type](value);
   }
   value = +value;
   exp = +exp;
@@ -42,22 +42,32 @@ function trunc10(value, exp) {
 }
 
 
-
+/**
+ * Dados da sessão, injetados pelo servidor (config/auth.php → sessionJs()).
+ * O menu é só aparência: quem decide o acesso é o PHP.
+ */
+function sessaoAtual() {
+  return window.USUARIO_SESSAO || { autenticado: false, tipo: null, nome: null };
+}
 
 function nav() {
+  const sessao = sessaoAtual();
+  const tipo = sessao.tipo || '';
+  const logado = !!sessao.autenticado;
+
   let naveg = '';
   naveg += '<nav class="navbar navbar-expand-lg bg-secondary text-uppercase fixed-top" id="mainNav">';
   naveg += '<div class="container">';
   naveg += ` <a class="navbar-brand" href="../index.php">
                 <i class="fas fa-seedling me-2"></i>Pequiá
-            </a>`;  
+            </a>`;
   naveg += '<button class="navbar-toggler navbar-toggler-right text-uppercase font-weight-bold bg-primary text-white rounded" type="button" data-toggle="collapse" data-target="#navbarResponsive" aria-controls="navbarResponsive" aria-expanded="false" aria-label="Toggle navigation">';
   naveg += 'Menu <i class="fas fa-bars"></i>';
   naveg += '</button>';
   naveg += '<div class="collapse navbar-collapse" id="navbarResponsive">';
   naveg += '<ul class="navbar-nav ml-auto">';
 
-  if (localStorage.getItem('tipo') === 'ADMINISTRADOR') {
+  if (tipo === 'ADMINISTRADOR') {
     naveg += '<li class="nav-item mx-0 mx-lg-1">';
     naveg += '<a class="nav-link py-3 px-0 px-lg-3 rounded js-scroll-trigger" href="home.php">';
     naveg += '<i class="fas fa-home"></i> Home';
@@ -71,7 +81,7 @@ function nav() {
     naveg += '</li>';
   }
 
-  if (localStorage.getItem('tipo') === 'CLIENTE') {
+  if (tipo === 'CLIENTE') {
     naveg += '<li class="nav-item mx-0 mx-lg-1">';
     naveg += '<a class="nav-link py-3 px-0 px-lg-3 rounded js-scroll-trigger" href="compra-listar.php">';
     naveg += '<i class="fas fa-shopping-cart"></i> Minhas Compras';
@@ -85,7 +95,7 @@ function nav() {
   naveg += '</a>';
   naveg += '</li>';
 
-  if (localStorage.getItem('usuario_nome')) {
+  if (logado) {
     naveg += '<li class="nav-item mx-0 mx-lg-1">';
     naveg += '<a class="nav-link py-3 px-0 px-lg-3 rounded js-scroll-trigger" onclick="sair()">';
     naveg += '<i class="fas fa-sign-out-alt"></i> Sair';
@@ -109,12 +119,9 @@ function nav() {
 }
 
 
-
+/**
+ * Encerra a sessão no servidor (controllers/sair.php apaga a sessão do banco).
+ */
 function sair() {
-  localStorage.setItem('id_usuario', '');
-  localStorage.setItem('usuario_login', '');
-  localStorage.setItem('email', '');
-  localStorage.setItem('usuario_nome', '');
-  localStorage.setItem('tipo', '');
-  window.location.href = '../controllers/sair.php';
+  window.location.href = sessaoAtual().sairUrl || '../controllers/sair.php';
 }

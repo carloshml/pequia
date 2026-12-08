@@ -1,5 +1,9 @@
 <?php
-session_start();
+require_once __DIR__ . '/../config/auth.php';
+
+// Gerenciamento de produtos: somente administrador.
+exigirAdmin();
+
 include_once('../controllers/produto-controller.php');
 include_once('componente-login.php');
 $erro = isset($_GET['erro']) ? $_GET['erro'] : 0;
@@ -21,6 +25,7 @@ $erro = isset($_GET['erro']) ? $_GET['erro'] : 0;
     <link href="../assets/css/styles.css" rel="stylesheet" />
     <link href="../assets/css/estilo.css" rel="stylesheet" />
     <script src="../assets/js/script-local.js"></script>
+    <?php echo sessionJs(); ?>
 </head>
 
 

@@ -1,16 +1,22 @@
 <?php
+require_once __DIR__ . '/../config/auth.php';
+
+// Editar produto: somente administrador.
+exigirAdmin();
+
 include_once('../dao/produto-dao.php');
 include_once('componente-login.php');
 $temEditar = 0;
 $response = '{}'; // JSON vazio por padrão
 $id_produto = null;
 if (!empty($_GET['id'])) {
-    $id_produto = $_GET['id'];
+    $id_produto = (int) $_GET['id'];
     $produto_dao = new ProdutoDao();
     $produto = $produto_dao->buscarProdutoPeloId($id_produto);
 
     if ($produto) {
-        $response = json_encode($produto);
+        // buscarProdutoPeloId() já devolve JSON.
+        $response = $produto;
         $temEditar = 1;
     }
 }
@@ -32,6 +38,7 @@ if (!empty($_GET['id'])) {
     <link href="../assets/css/styles.css" rel="stylesheet" />
     <link href="../assets/css/estilo.css" rel="stylesheet" />
     <script src="../assets/js/script-local.js"></script>
+    <?php echo sessionJs(); ?>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500&display=swap" rel="stylesheet">
     <style>
         body {
@@ -40,12 +47,8 @@ if (!empty($_GET['id'])) {
     </style>
 
     <script type="text/javascript">
-        if (!localStorage.getItem('usuario_nome')) {
-            window.location.href = '../index.php?erro=1';
-        }
         document.addEventListener("DOMContentLoaded", function () {
             let resposta = <?= $response ?>;
-            resposta = JSON.parse(resposta);
             console.log(resposta);
             if (resposta) {
                 $('#preco_venda').val(resposta.preco_venda);

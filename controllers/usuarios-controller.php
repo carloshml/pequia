@@ -1,72 +1,105 @@
 <?php
-session_start();
-$usuarioLogado = isset($_SESSION['id_usuario']);
-require_once('../config/bd.class.php');
-require_once('../config/api-config.php');
-require_once('../modal/usuario.php');
-require_once('../dao/usuario-dao.php');
-
+require_once __DIR__ . '/../config/auth.php';
+require_once __DIR__ . '/../config/bd.class.php';
+require_once __DIR__ . '/../config/api-config.php';
+require_once __DIR__ . '/../modal/usuario.php';
+require_once __DIR__ . '/../dao/usuario-dao.php';
 
 // ===================== ROTAS USUARIO ==================================
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     header("Content-Type: application/json; charset=UTF-8");
+
     $verificaLogin = $_GET['verificar-login'] ?? '';
     $atualizarUsuarios = $_GET['atulizar-usuarios'] ?? '';
-    $senha = $_GET['senha'] ?? '';
     $contarUsuarios = $_GET['contar-usuarios'] ?? '';
+    $senha = isset($_GET['senha']) && is_string($_GET['senha']) ? $_GET['senha'] : '';
+    $loginInformado = isset($_GET['usuario']) && is_string($_GET['usuario']) ? $_GET['usuario'] : '';
+
     if ($verificaLogin) {
-        $produto_dao = new UsuariosDAO();
-        $produto_dao->verificarLoginEmUso($_GET['login']);
-    } else if (!empty($_GET['id'])) {
-        $produto_dao = new UsuariosDAO();
-        $produto_dao->buscarUsuarioPeloId($_GET['id']);
-    } else if ($atualizarUsuarios) {
-        $produto_dao = new UsuariosDAO();
-        $produto_dao->atualizar();
-    } else if ($senha) {
-        $usuarioL = $_GET['usuario'];
-        $senha = md5($_GET['senha']);
-        $produto_dao = new UsuariosDAO();
-        $produto_dao->fazerLogin($usuarioL, $senha);
+        // Rota pública: usada no cadastro para avisar sobre login repetido.
+        $usuario_dao = new UsuariosDAO();
+        $usuario_dao->verificarLoginEmUso((string) ($_GET['login'] ?? ''));
     } else if ($contarUsuarios) {
-        $produto_dao = new UsuariosDAO();
-        $produto_dao->numeroTotal();
+        exigirAdmin(true);
+        $usuario_dao = new UsuariosDAO();
+        $usuario_dao->numeroTotal();
+    } else if ($atualizarUsuarios) {
+        exigirAdmin(true);
+        $usuario_dao = new UsuariosDAO();
+        $usuario_dao->atualizar();
+    } else if (!empty($_GET['id'])) {
+        exigirAdmin(true);
+        $usuario_dao = new UsuariosDAO();
+        $usuario_dao->buscarUsuarioPeloId($_GET['id']);
+    } else if ($senha !== '') {
+        // Rota pública: autenticação. A sessão é criada no servidor.
+        $usuario_dao = new UsuariosDAO();
+        $usuario = $usuario_dao->fazerLogin($loginInformado, $senha);
+
+        if ($usuario === null || empty($usuario->id)) {
+            // Resposta 200 com id nulo: o JavaScript do login usa isso para
+            // exibir "Usuário ou senha incorretos".
+            echo json_encode(
+                ['id' => null, 'mensagem' => 'Usuário ou senha inválidos'],
+                JSON_UNESCAPED_UNICODE
+            );
+            exit;
+        }
+
+        registrarLogin([
+            'id'    => $usuario->id,
+            'nome'  => $usuario->nome,
+            'login' => $usuario->login,
+            'email' => $usuario->email,
+            'tipo'  => $usuario->tipo,
+        ]);
+
+        echo json_encode($usuario, JSON_UNESCAPED_UNICODE);
     }
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     header("Content-Type: application/json; charset=UTF-8");
-    if ($_POST['senha']) {
+
+    $senhaTexto = isset($_POST['senha']) && is_string($_POST['senha']) ? $_POST['senha'] : '';
+
+    if ($senhaTexto !== '') {
         //Acompanha os erros de validação
         $nomeError = null;
         $enderecoErro = null;
         $telefoneErro = null;
         $emailErro = null;
+        $emailError = null;
         $sexoErro = null;
         $loginErro = null;
         $senhaErro = null;
         $senhaErro2 = null;
-        $tipo = 'ADMINISTADOR';
-        if (isset($_POST['tipo'])) {
-            $tipo = $_POST['tipo'];
+
+        // Só um administrador autenticado escolhe o perfil do novo usuário.
+        // Cadastro público sempre cria CLIENTE (evita virar admin por POST).
+        $tipo = 'CLIENTE';
+        if (usuarioEhAdmin() && !empty($_POST['tipo'])) {
+            $tipo = normalizarTipo((string) $_POST['tipo']);
         }
-        $nome = $_POST['nome'];
-        $endereco = $_POST['endereco'];
-        $telefone = $_POST['telefone'];
-        $email = $_POST['email'];
-        $sexo = $_POST['sexo'];
-        $login = $_POST['login'];
-        $senha = md5($_POST['senha']);
+
+        $nome = (string) ($_POST['nome'] ?? '');
+        $endereco = (string) ($_POST['endereco'] ?? '');
+        $telefone = (string) ($_POST['telefone'] ?? '');
+        $email = (string) ($_POST['email'] ?? '');
+        $sexo = (string) ($_POST['sexo'] ?? '');
+        $login = (string) ($_POST['login'] ?? '');
+        $senha2 = isset($_POST['senha2']) && is_string($_POST['senha2']) ? $_POST['senha2'] : '';
 
         //Validaçao dos campos:
         $valido = true;
-        if (empty($_POST['senha'])) {
+
+        if ($senhaTexto === '') {
             $senhaErro = 'Por favor digite  a senha!';
             $valido = false;
         }
 
-        if ($_POST['senha'] != $_POST['senha2']) {
+        if ($senhaTexto !== $senha2) {
             $senhaErro2 = 'Senhas não coincidem!';
             $valido = false;
         }
@@ -91,8 +124,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $valido = false;
         }
 
-        $emailError = '';
-
         if (empty($email)) {
             $emailErro = 'Por favor digite o endereço de email';
             $valido = false;
@@ -102,11 +133,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if (empty($sexo)) {
-            $sexoErro = 'Por favor digite esse campo!';
-            $valido = false;
-        }
-
-        if (empty($tipo)) {
             $sexoErro = 'Por favor digite esse campo!';
             $valido = false;
         }
@@ -137,9 +163,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
             $sql = "INSERT INTO usuarios (nome, endereco, telefone, email, sexo, senha, login, tipo) VALUES(?,?,?,?,?,?,?, ?)";
             $q = $pdo->prepare($sql);
-            $q->execute(array($nome, $endereco, $telefone, $email, $sexo, $senha, $login, $tipo));
+            $q->execute(array(
+                $nome,
+                $endereco,
+                $telefone,
+                $email,
+                $sexo,
+                md5($senhaTexto),
+                $login,
+                $tipo,
+            ));
             Banco::desconectar();
-            // header("Location: index.php");    
 
             $response = [
                 "error" => [
@@ -176,8 +210,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ];
 
             echo json_encode($response);
-
-
         }
     }
 }

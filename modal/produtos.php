@@ -18,6 +18,8 @@ class Produto
     public $localFoto;
     public $fileFoto;
 
+    // Preenchidos pelas consultas (não são colunas da tabela produtos).
+    public $nome_autor;
     public $base64;
 }
 ?>

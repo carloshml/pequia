@@ -1,10 +1,11 @@
 <?php
+require_once __DIR__ . '/../config/auth.php';
+
 include_once('../controllers/produto-controller.php');
 include_once('componente-login.php');
-session_start();
-$usuarioLogado = isset($_SESSION['id_usuario']);
+$usuarioLogado = usuarioAtual() !== null;
 $erro = isset($_GET['erro']) ? $_GET['erro'] : 0;
-$mesangem = isset($_GET['mesangem']) ? $_GET['mesangem'] : '';
+$mesangem = isset($_GET['mesangem']) && is_string($_GET['mesangem']) ? $_GET['mesangem'] : '';
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">
@@ -23,29 +24,21 @@ $mesangem = isset($_GET['mesangem']) ? $_GET['mesangem'] : '';
     <link href="../assets/css/styles.css" rel="stylesheet" />
     <link href="../assets/css/estilo.css" rel="stylesheet" />
     <script src="../assets/js/script-local.js"></script>
+    <?php echo sessionJs(); ?>
     <script language="JavaScript" src="funcoes-sistema.js"></script>
     <script type="text/javascript">
         document.addEventListener("DOMContentLoaded", function () {
-            const mesangem = <?= $mesangem ? $mesangem : '\'\'' ?>;
-            let corpoAviso = '';
+            const mesangem = <?= json_encode($mesangem) ?>;
             if (mesangem === 'sucessoCompra') {
                 escreverMensagemNaTela('Parabéns sua compra foi finalizada!');
             }
             $('#btn_login').click(function () {
                 const usuarioNovo = $('#form-login').serialize();
-                console.log('  usuarioNovo :::: ', usuarioNovo);
                 $.ajax({
                     url: '../controllers/usuarios-controller.php',
                     method: 'get',
                     data: usuarioNovo + '&tipo=CLIENTE',
                     success: function (data) {
-                        localStorage.setItem('id_usuario', data['id']);
-                        localStorage.setItem('usuario_login', data['login']);
-                        localStorage.setItem('email', data['email']);
-                        localStorage.setItem('usuario_nome', data['nome']);
-                        localStorage.setItem('tipo', data['tipo']);
-                        console.log('data', data.nome);
-                        console.log(' local host ', localStorage.getItem('usuario_nome'));
                         if (!data.id) {
                             $('#mensagem-login').html('Usuário ou senha incorretos');
                         } else {

@@ -1,10 +1,14 @@
 <?php
-session_start();
+require_once __DIR__ . '/../config/auth.php';
+
+exigirLogin();
+
 include_once('../config/bd.class.php');
 include_once('../controllers/vendas-controller.php');
 include_once('componente-login.php');
 
-$id_usuario_logado = $_SESSION['id_usuario'];
+$usuarioSessao = usuarioAtual();
+$id_usuario_logado = (int) $usuarioSessao['id'];
 
 ?>
 
@@ -25,13 +29,7 @@ $id_usuario_logado = $_SESSION['id_usuario'];
     <link href="../assets/css/styles.css" rel="stylesheet" />
     <link href="../assets/css/estilo.css" rel="stylesheet" />
     <script src="../assets/js/script-local.js"></script>
-    <script type="text/javascript">
-        document.addEventListener("DOMContentLoaded", function () {
-            if (!localStorage.getItem('usuario_nome')) {
-                window.location.href = '../index.php?erro=1';
-            }
-        });
-    </script>
+    <?php echo sessionJs(); ?>
 </head>
 
 

@@ -102,46 +102,81 @@ class UsuariosDAO
         }
     }
 
-    public function fazerLogin($usuarioL, $senha)
+    /**
+     * Valida login e senha.
+     *
+     * @return Usuario|null usuário autenticado, ou null se as credenciais não conferem
+     */
+    public function fazerLogin(string $login, string $senha): ?Usuario
     {
-
         try {
-            $usuario = new Usuario();
             $pdo = Banco::conectar();
             $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-            $sql = "SELECT * FROM usuarios WHERE login =  ? AND senha = ?  ";
-            $q = $pdo->prepare($sql);
-            $q->execute(array($usuarioL, $senha));
-            $data = $q->fetch(PDO::FETCH_ASSOC);
-            if ($data) {
-                $usuario->id = $data['id'];
-                $usuario->nome = $data['nome'];
-                $usuario->endereco = $data['endereco'];
-                $usuario->telefone = $data['telefone'];
-                $usuario->email = $data['email'];
-                $usuario->login = $data['login'];
-                $usuario->sexo = $data['sexo'];
-                $usuario->tipo = $data['tipo'];
-                $_SESSION['id_usuario'] = $data['id'];
-                $_SESSION['nome_usuario'] = $data['nome'];
-                $_SESSION['usuario_nome'] = $data['nome'];
-                $_SESSION['email_usuario'] = $data['email'];
-            } else {
-                // Optional: custom response for failed login
-                $usuario->id = null;
-                $usuario->mensagem = 'Usuário ou senha inválidos';
-            }
-            echo json_encode($usuario, JSON_UNESCAPED_UNICODE);
-            Banco::desconectar();
 
+            $sql = "SELECT * FROM usuarios WHERE login = ? LIMIT 1";
+            $q = $pdo->prepare($sql);
+            $q->execute([$login]);
+            $data = $q->fetch(PDO::FETCH_ASSOC);
+
+            if (!$data) {
+                return null;
+            }
+
+            if (!$this->senhaConfere($senha, $data)) {
+                return null;
+            }
+
+            return $this->montarUsuario($data);
         } catch (\Throwable $th) {
-            echo 'Exceção capturada: ' . $th->getMessage() . "\n";
-            echo $th;
-            echo "<script type=\"text/javascript\">; 
-            console.log( " . $th->getMessage() . "); 
-            </script>";
-            //throw $th;
+            error_log('Pequiá/login: ' . $th->getMessage());
+
+            return null;
+        } finally {
+            Banco::desconectar();
         }
+    }
+
+    /**
+     * Confere a senha no formato usado pelo projeto (MD5).
+     *
+     * Também aceita um hash já migrado para password_hash, para que a troca
+     * de formato possa ser feita sem derrubar quem já tem hash novo.
+     *
+     * @param array<string,mixed> $data linha da tabela usuarios
+     */
+    private function senhaConfere(string $senha, array $data): bool
+    {
+        $hash = (string) ($data['senha'] ?? '');
+
+        if ($hash === '') {
+            return false;
+        }
+
+        if (hash_equals(strtolower($hash), md5($senha))) {
+            return true;
+        }
+
+        $info = password_get_info($hash);
+
+        return !empty($info['algo']) && password_verify($senha, $hash);
+    }
+
+    /**
+     * @param array<string,mixed> $data
+     */
+    private function montarUsuario(array $data): Usuario
+    {
+        $usuario = new Usuario();
+        $usuario->id = $data['id'];
+        $usuario->nome = $data['nome'];
+        $usuario->endereco = $data['endereco'];
+        $usuario->telefone = $data['telefone'];
+        $usuario->email = $data['email'];
+        $usuario->login = $data['login'];
+        $usuario->sexo = $data['sexo'];
+        $usuario->tipo = $data['tipo'];
+
+        return $usuario;
     }
 }
 ?>

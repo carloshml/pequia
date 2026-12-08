@@ -1,12 +1,13 @@
 <?php
-session_start();
+require_once __DIR__ . '/../config/auth.php';
+
+// Detalhe de venda: somente administrador.
+exigirAdmin();
+
 include_once('../controllers/vendas-controller.php');
 include_once('componente-login.php');
 
-$venda_id = 0;
-if ($_GET['venda_id']) {
-    $venda_id = $_GET['venda_id'];
-}
+$venda_id = isset($_GET['venda_id']) ? (int) $_GET['venda_id'] : 0;
 ?>
 
 <!DOCTYPE html>
@@ -26,13 +27,7 @@ if ($_GET['venda_id']) {
     <link href="../assets/css/styles.css" rel="stylesheet" />
     <link href="../assets/css/estilo.css" rel="stylesheet" />
     <script src="../assets/js/script-local.js"></script>
-    <script type="text/javascript">
-        document.addEventListener("DOMContentLoaded", function () {
-            if (!localStorage.getItem('usuario_nome')) {
-                window.location.href = '../index.php?erro=1';
-            }
-        });
-    </script>
+    <?php echo sessionJs(); ?>
 </head>
 
 

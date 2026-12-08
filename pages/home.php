@@ -1,5 +1,9 @@
 <?php
-session_start();
+require_once __DIR__ . '/../config/auth.php';
+
+// Painel administrativo: valida a sessão e o perfil no servidor.
+exigirAdmin();
+
 require_once('../controllers/produto-controller.php');
 require_once('../dao/venda-dao.php');
 require_once('componente-login.php');
@@ -24,6 +28,7 @@ require_once('componente-login.php');
     <link href="../assets/css/styles.css" rel="stylesheet" />
     <link href="../assets/css/estilo.css" rel="stylesheet" />
     <script src="../assets/js/script-local.js"></script>
+    <?php echo sessionJs(); ?>
     <style>
         :root {
             --primary: #4361ee;
@@ -242,10 +247,6 @@ require_once('componente-login.php');
     </style>
     <script type="text/javascript">
         document.addEventListener("DOMContentLoaded", function () {
-            console.log(' local host ', localStorage.getItem('usuario_nome'));
-            if (!localStorage.getItem('usuario_nome')) {
-                window.location.href = '../index.php?erro=1';
-            }
             var myInit = {
                 method: 'GET',
                 headers: {},

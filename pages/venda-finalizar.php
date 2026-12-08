@@ -1,14 +1,22 @@
 <?php
-session_start();
+require_once __DIR__ . '/../config/auth.php';
+
+// O carrinho vive na sessão: exige login antes de renderizar.
+exigirLogin();
+
 include_once('componente-login.php');
 include_once('../config/bd.class.php');
 include_once('../controllers/produto-controller.php');
+require_once('../modal/venda_item.php');
 
-$retorno = $_SESSION['vendas'];
-if ($retorno) {
-    $vendas = unserialize($retorno);
-} else {
-    $vendas = array();
+$retorno = $_SESSION['vendas'] ?? null;
+
+$vendas = [];
+if (is_string($retorno) && $retorno !== '') {
+    $vendas = unserialize($retorno, ['allowed_classes' => [VendaItem::class]]);
+    if (!is_array($vendas)) {
+        $vendas = [];
+    }
 }
 
 $nome_produto = '';
@@ -40,6 +48,7 @@ $vendasJson = json_encode($vendas);
     <link href="../assets/css/styles.css" rel="stylesheet" />
     <link href="../assets/css/estilo.css" rel="stylesheet" />
     <script src="../assets/js/script-local.js"></script>
+    <?php echo sessionJs(); ?>
     <script type="text/javascript">
         document.addEventListener("DOMContentLoaded", function () {
             const produtos = <?= $vendasJson ?>;
