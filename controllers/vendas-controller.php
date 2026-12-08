@@ -38,6 +38,10 @@ class VendaController
             return;
         }
 
+        // Abrir a compra marca a observação como vista: a bolinha da lista some.
+        $vendaDAO->marcarObservacaoComoVista((int) $venda->id, (int) $clienteId);
+        $venda->observacao_adicionada = 0;
+
         $this->renderVenda($venda, false);
     }
 
@@ -45,6 +49,7 @@ class VendaController
     {
         $vendaItemDAO = new VendaItemDAO();
         $itens = $vendaItemDAO->buscarItensDaVenda((int) $venda->id);
+        $observacaoVendedor = trim((string) ($venda->observacao_vendedor ?? ''));
 
         $status = (string) $venda->status;
         $badgeClass = match ($status) {
@@ -60,7 +65,7 @@ class VendaController
         echo '      <h4 class="card-title text-primary">Detalhes</h4>';
         echo '      <p><strong>Cliente:</strong> ' . htmlspecialchars((string) $venda->nome_cliente) . '</p>';
         echo '      <p><strong>Status:</strong> <span class="badge ' . $badgeClass . '">' . htmlspecialchars($status) . '</span>';
-        if (!empty($venda->observacao_adicionada)) {
+        if (mb_strlen($observacaoVendedor) > 0) {
             echo ' <span class="badge bg-info text-dark ms-1" title="O vendedor deixou uma observação nesta compra"><i class="fas fa-comment-dots me-1"></i>Observação</span>';
         }
         echo '</p>';
@@ -75,8 +80,6 @@ class VendaController
         echo '      </div>';
         echo '    </div>';
         echo '  </div>';
-
-        $observacaoVendedor = trim((string) ($venda->observacao_vendedor ?? ''));
 
         if ($admin) {
             echo '<form method="post" action="../controllers/venda-atualizar-observacao.php">';
@@ -184,7 +187,7 @@ class VendaController
         echo '<tr>';
         echo '  <td><span class="badge ' . $badgeClass . '">' . htmlspecialchars($status) . '</span>';
         if (!empty($venda->observacao_adicionada)) {
-            echo '<br><span class="badge bg-info text-dark mt-1" title="O vendedor deixou uma observação nesta compra">Observação</span>';
+            echo ' <span class="d-inline-block rounded-circle bg-danger ms-1" style="width: 9px; height: 9px; vertical-align: middle;" role="img" aria-label="Nova observação" title="Nova observação"></span>';
         }
         echo '</td>';
         echo '  <td>' . htmlspecialchars((string) $venda->nome_cliente) . '</td>';
@@ -211,7 +214,7 @@ class VendaController
         echo '<tr>';
         echo '  <td><span class="badge ' . $badgeClass . '">' . htmlspecialchars($status) . '</span>';
         if (!empty($venda->observacao_adicionada)) {
-            echo '<br><span class="badge bg-info text-dark mt-1" title="O vendedor deixou uma observação nesta compra">Observação</span>';
+            echo ' <span class="d-inline-block rounded-circle bg-danger ms-1" style="width: 9px; height: 9px; vertical-align: middle;" role="img" aria-label="Nova observação" title="Nova observação"></span>';
         }
         echo '</td>';
         echo '  <td>' . htmlspecialchars((string) $venda->nome_cliente) . '</td>';

@@ -109,6 +109,27 @@ class VendaDao
     }
 
     /**
+     * Marca a observação como vista pelo cliente (some a bolinha da lista).
+     */
+    public function marcarObservacaoComoVista(int $vendaId, int $clienteId): bool
+    {
+        try {
+            $pdo = Banco::conectar();
+            $stmt = $pdo->prepare(
+                'UPDATE vendas SET observacao_adicionada = 0 WHERE id = ? AND id_cliente = ?'
+            );
+
+            return $stmt->execute([$vendaId, $clienteId]);
+        } catch (Throwable $e) {
+            error_log('Pequiá/observação vista: ' . $e->getMessage());
+
+            return false;
+        } finally {
+            Banco::desconectar();
+        }
+    }
+
+    /**
      * @return Venda[]  // array of Venda objects
      */
     public function buscarVendas(): array
