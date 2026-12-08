@@ -35,6 +35,15 @@ if (is_string($retorno) && $retorno !== '') {
         $vendas = [];
     }
 }
+
+// Produto que virou rascunho (preço zero) sai da cesta do cliente.
+if (!usuarioEhAdmin()) {
+    $vendas = array_values(array_filter($vendas, static function ($item) {
+        return $item instanceof VendaItem && (float) $item->preco_venda > 0;
+    }));
+    $_SESSION['vendas'] = serialize($vendas);
+}
+
 $vendasJson = json_encode($vendas);
 ?>
 

@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../config/auth.php';
+require_once __DIR__ . '/../config/bd.class.php';
 require_once __DIR__ . '/../modal/venda_item.php';
 
 // Só um usuário autenticado mexe na cesta.
@@ -9,8 +10,29 @@ if (usuarioAtual() === null) {
 
 $id_produto = isset($_GET['id_produto']) && is_string($_GET['id_produto']) ? $_GET['id_produto'] : '';
 $nome_produto = isset($_GET['nome_produto']) && is_string($_GET['nome_produto']) ? $_GET['nome_produto'] : '';
-$preco_venda = (float) ($_GET['preco_venda'] ?? 0);
 $quantidade = (int) ($_POST['quantidade'] ?? 0);
+
+// O preço vem do banco, não da URL: além de evitar adulteração, impede que um
+// produto com preço zero (rascunho) entre na cesta de um cliente.
+$precoBanco = null;
+
+try {
+    $pdo = Banco::conectar();
+    $stmt = $pdo->prepare('SELECT preco_venda FROM produtos WHERE id = ? LIMIT 1');
+    $stmt->execute([(int) $id_produto]);
+    $precoBanco = $stmt->fetchColumn();
+    Banco::desconectar();
+} catch (PDOException $e) {
+    error_log('Pequiá/carrinho: ' . $e->getMessage());
+}
+
+$ehAdmin = isset($_SESSION['tipo']) && $_SESSION['tipo'] === 'ADMINISTRADOR';
+
+if ($precoBanco === false || $precoBanco === null || (!$ehAdmin && (float) $precoBanco <= 0)) {
+    irPara(urlProjeto('pages/loja.php'));
+}
+
+$preco_venda = (float) $precoBanco;
 
 $com_abrir_compra = 0;
 if (!empty($_GET['com_abrir_compra']) && (int) $_GET['com_abrir_compra'] > 0) {

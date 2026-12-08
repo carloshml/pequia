@@ -28,6 +28,7 @@ class ProdutoController
             $sql = "  SELECT  produtos.id as id_produto,  tag1, tag2, tag3, tag4, tag5,  descricao, subtitulo, titulo, localFoto"
                 . " , data_publicacao ,  usuarios.nome as nome_autor , fileFoto "
                 . "  FROM produtos inner join usuarios  on   produtos.id_usuario_publicacao =  usuarios.id   "
+                . "  WHERE produtos.preco_venda > 0 "
                 . "  ORDER BY produtos.id DESC limit  6;";
 
             $stmt = $pdo->prepare($sql);
@@ -124,6 +125,11 @@ class ProdutoController
             echo '    <div class="card-body">';
             echo '      <h5 class="card-title">' . htmlspecialchars($produto->titulo) . '</h5>';
             echo '      <h6 class="card-subtitle mb-2 text-muted">' . htmlspecialchars($produto->subtitulo) . '</h6>';
+            echo '      <p class="mb-2"><strong>R$ ' . number_format((float) $produto->preco_venda, 2, ',', '.') . '</strong>';
+            if ((float) $produto->preco_venda <= 0) {
+                echo ' <span class="badge bg-warning text-dark">Oculto na loja</span>';
+            }
+            echo '      </p>';
             echo '      <p class="card-text">' . htmlspecialchars($produto->descricao) . '</p>';
             echo '      <ul class="list-unstyled">';
             foreach (['tag1', 'tag2', 'tag3', 'tag4', 'tag5'] as $tag) {
@@ -153,7 +159,7 @@ class ProdutoController
         try {
             $pdo = Banco::conectar();
             $sql = "SELECT  id,  tag1, tag2, tag3, descricao, subtitulo, titulo, localFoto, fileFoto "
-                . " FROM produtos   ORDER BY produtos.id DESC limit  6;";
+                . " FROM produtos WHERE preco_venda > 0 ORDER BY produtos.id DESC limit  6;";
             $stmt = $pdo->prepare($sql);
             $stmt->execute();
             $stmt->bindColumn('id', $produto->id);
@@ -234,13 +240,22 @@ class ProdutoController
         $nome_autor = null;
         $fileFoto = null;
         $base64 = null;
+        $ehAdmin = isset($_SESSION['tipo']) && $_SESSION['tipo'] === 'ADMINISTRADOR';
+        $encontrado = false;
 
         try {
             $pdo = Banco::conectar();
             $sql = "SELECT  produtos.id as id,   tag1, tag2, tag3, tag4, tag5, descricao, subtitulo,"
                 . "  titulo, localFoto ,  usuarios.nome as nome_autor , preco_venda, produtos.fileFoto"
                 . "  FROM produtos inner join usuarios  on   produtos.id_usuario_publicacao =  usuarios.id   "
-                . "  where produtos.id = ?;";
+                . "  where produtos.id = ?";
+
+            // Preço zero é rascunho: só o administrador pode visualizar.
+            if (!$ehAdmin) {
+                $sql .= " AND produtos.preco_venda > 0";
+            }
+
+            $sql .= ";";
             $stmt = $pdo->prepare($sql);
             $stmt->bindColumn('id', $produto->id);
             $stmt->bindColumn('tag1', $produto->tag1);
@@ -260,6 +275,7 @@ class ProdutoController
 
 
             while ($stmt->fetch(PDO::FETCH_BOUND)) {
+                $encontrado = true;
                 // Convert image blob to base64 after binding
                 $foto_content = $fileFoto;
                 if (is_resource($foto_content)) {
@@ -307,6 +323,10 @@ class ProdutoController
                 echo '    </div>'; // row
                 echo '  </div>'; // card
                 echo '</div>'; // container
+            }
+
+            if (!$encontrado) {
+                echo '<div class="container my-5"><div class="alert alert-warning" role="alert">Produto indisponível.</div></div>';
             }
         } catch (PDOException $e) {
             print $e->getMessage();

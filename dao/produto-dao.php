@@ -23,7 +23,7 @@ class ProdutoDao
         try {
             $pdo = Banco::conectar();
             $sql = "SELECT produtos.id AS id_produto, tag1, tag2, tag3, tag4, tag5,
-                       descricao, subtitulo, titulo, localFoto,
+                       descricao, subtitulo, titulo, localFoto, preco_venda,
                        data_publicacao, usuarios.nome AS nome_autor, fileFoto
                 FROM produtos
                 INNER JOIN usuarios ON produtos.id_usuario_publicacao = usuarios.id
@@ -45,6 +45,7 @@ class ProdutoDao
                 $produto->data_publicacao = $row['data_publicacao'];
                 $produto->localFoto = $row['localFoto'];
                 $produto->fileFoto = $row['fileFoto'];
+                $produto->preco_venda = $row['preco_venda'];
 
                 // Extra field not in Produto class — you can add it if needed
                 $produto->nome_autor = $row['nome_autor'];

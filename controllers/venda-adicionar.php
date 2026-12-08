@@ -25,6 +25,14 @@ if (is_string($retorno) && $retorno !== '') {
     }
 }
 
+// Produto que virou rascunho (preço zero) não entra no fechamento da compra.
+if (!usuarioEhAdmin()) {
+    $vendas = array_values(array_filter($vendas, static function ($item) {
+        return $item instanceof VendaItem && (float) $item->preco_venda > 0;
+    }));
+    $_SESSION['vendas'] = serialize($vendas);
+}
+
 $vl_total_venda = 0.0;
 
 foreach ($vendas as $vendaItem) {
