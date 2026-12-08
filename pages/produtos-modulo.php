@@ -37,21 +37,17 @@ $erro = isset($_GET['erro']) ? $_GET['erro'] : 0;
     </script>
     <!--Produtos da Loja-->
     <section>
-        <div>
+        <div class="container">
             <div class="row">
-                <div class="col-lg-12  text-center">
+                <div class="col-12 text-center">
                     <h2 class="section-heading"> Produtos </h2>
                 </div>
-                <div class="container " block>
-                    <div class="row">
-                        <div class="col-md-10" id="produtos" name="produtos">
-                            <?php
-                            $produto_dao = new ProdutoController();
-                            $produto_dao->buscarProdutosParaEdicao();
-                            ?>
-                        </div>
-                    </div>
-                </div>
+            </div>
+            <div id="produtos" name="produtos">
+                <?php
+                $produto_dao = new ProdutoController();
+                $produto_dao->buscarProdutosParaEdicao();
+                ?>
             </div>
         </div>
     </section>
