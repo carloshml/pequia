@@ -1,5 +1,10 @@
 <?php
-require_once('../config/bd.class.php');
+require_once __DIR__ . '/../config/auth.php';
+require_once __DIR__ . '/../config/bd.class.php';
+
+// Atualizar usuários é ação administrativa.
+exigirAdmin(true);
+
 header('Content-Type: application/json');
 
 if (!empty($_POST)) {
@@ -25,7 +30,7 @@ if (!empty($_POST)) {
 
     // Validações
 
-     if (empty($id)) {
+    if (empty($id)) {
         $erros['nome'] = 'Impossivel atualizar sem o ID';
         $valido = false;
     }
@@ -69,7 +74,7 @@ if (!empty($_POST)) {
             $pdo = Banco::conectar();
             $sql = "UPDATE usuarios SET nome = ?, endereco = ?, telefone = ?, email = ?, sexo = ?, login = ? WHERE id = ?";
             $stmt = $pdo->prepare($sql);
-            $stmt->execute([$nome, $endereco, $telefone, $email, $sexo, $login, $id]);
+            $stmt->execute([$nome, $endereco, $telefone, $email, $sexo, $login, (int) $id]);
             Banco::desconectar();
 
             echo json_encode([
@@ -95,4 +100,3 @@ if (!empty($_POST)) {
         echo json_encode($response);
     }
 }
-?>

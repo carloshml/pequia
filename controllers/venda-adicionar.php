@@ -1,65 +1,91 @@
 <?php
-session_start();
-include_once('../config/bd.class.php');
-include_once('../config/api-config.php');
-// modais dos Objetos que serão salvos 
-include_once('../modal/venda_item.php');
-include_once('../modal/venda.php');
+require_once __DIR__ . '/../config/auth.php';
+require_once __DIR__ . '/../config/bd.class.php';
+require_once __DIR__ . '/../config/api-config.php';
+require_once __DIR__ . '/../modal/venda_item.php';
+require_once __DIR__ . '/../modal/venda.php';
 
-$retorno = $_SESSION['vendas'];
-$id_usuario_logado = $_SESSION['id_usuario'];
-$observacao_venda = $_POST['observacao_venda'];
+// Fechar a compra exige usuário autenticado (a cesta vive na sessão).
+exigirLogin();
 
-if (!$observacao_venda) {
-   $observacao_venda = '';
+$usuario = usuarioAtual();
+$id_usuario_logado = (int) $usuario['id'];
+
+$observacao_venda = isset($_POST['observacao_venda']) && is_string($_POST['observacao_venda'])
+    ? trim($_POST['observacao_venda'])
+    : '';
+
+$retorno = $_SESSION['vendas'] ?? null;
+
+$vendas = [];
+if (is_string($retorno) && $retorno !== '') {
+    $vendas = unserialize($retorno, ['allowed_classes' => [VendaItem::class]]);
+    if (!is_array($vendas)) {
+        $vendas = [];
+    }
 }
 
-if ($retorno) {
-   $vendas = unserialize($retorno);
-} else {
-   $vendas = array();
-}
-
+$vl_total_venda = 0.0;
 
 foreach ($vendas as $vendaItem) {
-   $vl_total_venda = $vl_total_venda + $vendaItem->vl_total;
+    if ($vendaItem instanceof VendaItem) {
+        $vl_total_venda += (float) $vendaItem->vl_total;
+    }
 }
+
+// Cesta vazia: nada a finalizar.
+if (count($vendas) === 0) {
+    irPara(urlProjeto('pages/loja.php'));
+}
+
 $pdo = Banco::conectar();
+$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+
 try {
+    $pdo->beginTransaction();
 
-   // salvando a venda 
-   $sql = "INSERT INTO vendas( id_cliente,  descricao ,  data_criacao , vl_total , fechada, status )
-                  VALUES (?, ?, ? , ? , false, 'ABERTA')  ";
+    // salvando a venda
+    $sql = "INSERT INTO vendas( id_cliente,  descricao ,  data_criacao , vl_total , fechada, status )
+            VALUES (?, ?, ?, ?, false, 'ABERTA')";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([
+        $id_usuario_logado,
+        $observacao_venda,
+        date('Y-m-d H:i:s'),
+        $vl_total_venda,
+    ]);
 
-   $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-   $stmt = $pdo->prepare($sql);
-   $result = $stmt->execute(array($id_usuario_logado, $observacao_venda, date('Y-m-d H:i:s'), $vl_total_venda));
-   $id_venda = $pdo->lastInsertId();
-   echo ' Ultimo id  ' . $id_venda;
-   foreach ($vendas as $vendaItem) {
-      $vendaItem->id_venda = $id_venda;
-      echo ' venda item ' . print_r($vendaItem);
-      echo ' <div> <hr> </div>  ';
-      // salvando o venda item 
-      $sql = "INSERT INTO vendas_itens( id_venda,  quantidade ,  id_produto , vl_total  )
-                            VALUES (?, ?, ? , ? )  ";
-      $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-      $stmt = $pdo->prepare($sql);
-      $result = $stmt->execute(
-         array(
-            $vendaItem->id_venda,
-            $vendaItem->quantidade,
-            $vendaItem->id_produto,
-            $vendaItem->vl_total
-         )
-      );
-   }
-   unset($_SESSION['vendas']);
-   header('Location: ../pages/loja.php?mesangem="sucessoCompra"');
+    $id_venda = (int) $pdo->lastInsertId();
+
+    // salvando os itens
+    $sqlItem = "INSERT INTO vendas_itens( id_venda,  quantidade ,  id_produto , vl_total  ) VALUES (?, ?, ?, ?)";
+    $stmtItem = $pdo->prepare($sqlItem);
+
+    foreach ($vendas as $vendaItem) {
+        if (!$vendaItem instanceof VendaItem) {
+            continue;
+        }
+
+        $stmtItem->execute([
+            $id_venda,
+            (int) $vendaItem->quantidade,
+            (int) $vendaItem->id_produto,
+            (float) $vendaItem->vl_total,
+        ]);
+    }
+
+    $pdo->commit();
+
+    unset($_SESSION['vendas']);
+
+    irPara(urlProjeto('pages/loja.php') . '?mesangem=sucessoCompra');
 } catch (PDOException $e) {
-   echo '<hr class="divider my-4" />';
-   echo $e->getMessage();
-}
-Banco::desconectar();
+    if ($pdo instanceof PDO && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
 
-?>
+    error_log('Pequiá/finalizar venda: ' . $e->getMessage());
+    echo 'Não foi possível finalizar a compra. Tente novamente.';
+} finally {
+    Banco::desconectar();
+}

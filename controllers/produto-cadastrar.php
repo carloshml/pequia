@@ -1,7 +1,11 @@
 <?php
-session_start();
-require_once('../config/bd.class.php');
-require_once('../config/api-config.php');
+require_once __DIR__ . '/../config/auth.php';
+require_once __DIR__ . '/../config/bd.class.php';
+require_once __DIR__ . '/../config/api-config.php';
+
+// Publicar ou editar produto é ação administrativa.
+exigirAdmin();
+
 try {
   $produto = $_POST['produto'];
   $preco_venda = $_POST['precovenda'];
