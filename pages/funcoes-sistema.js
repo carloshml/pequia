@@ -6,13 +6,23 @@
  */
 function escreverMensagemNaTela(msg, tipo) {
   const container = $('#mensagem-upload');
-  const cor = tipo === 'erro' ? 'text-danger' : 'text-success';
-  const duracao = tipo === 'erro' ? 3500 : 1500;
+  const ehErro = tipo === 'erro';
+  const duracao = ehErro ? 4000 : 1800;
+  const icone = ehErro ? 'fa-exclamation-circle' : 'fa-check-circle';
 
-  container.html('<span class="' + cor + '">' + msg + '</span>');
-  container.fadeIn(300);
+  container
+    .stop(true, true)
+    .removeClass('mensagem-erro mensagem-sucesso')
+    .addClass(ehErro ? 'mensagem-erro' : 'mensagem-sucesso')
+    .attr({
+      role: ehErro ? 'alert' : 'status',
+      'aria-live': ehErro ? 'assertive' : 'polite'
+    })
+    .html('<i class="fas ' + icone + '"></i><span>' + msg + '</span>')
+    .fadeIn(200);
+
   setTimeout(() => {
-    container.fadeOut(300, function () {
+    container.fadeOut(200, function () {
       container.html('');
     });
   }, duracao);

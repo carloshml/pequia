@@ -20,9 +20,9 @@ $erro = isset($_GET['erro']) ? (int) $_GET['erro'] : 0;
     <script src="assets/fontawesome-free-5.15.1-web/js/all.js" crossorigin="anonymous"></script>
 
     <link href="assets/css/styles.css" rel="stylesheet" />
-    <link href="assets/css/estilo.css" rel="stylesheet" />
+    <link href="assets/css/estilo.css?v=6" rel="stylesheet" />
     <script src="assets/js/script-local.js?v=2"></script>
-    <script src="pages/funcoes-sistema.js?v=2"></script>
+    <script src="pages/funcoes-sistema.js?v=3"></script>
     <?php echo sessionJs(); ?>
     <script type="text/javascript">
 
@@ -257,7 +257,6 @@ $erro = isset($_GET['erro']) ? (int) $_GET['erro'] : 0;
                     <div id="div-login-msg" class="text-center">
                         <i class="fas fa-chevron-right"></i>
                         <span id="text-login-msg">Escreva seu usuário e senha:</span>
-                        <div class="help-inline text-warning" id="mensagem-login"></div>
                     </div>
                     <label for="">usuário:</label>
                     <input type="text" class="form-control" id="campo_usuario" name="usuario" placeholder="Usuário" />

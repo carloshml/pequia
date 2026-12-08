@@ -21,7 +21,6 @@ class Componente
                     <div id="div-login-msg" class="text-center">
                         <i class="fas fa-chevron-right"></i>
                         <span id="text-login-msg">Escreva seu usuário e senha:</span>
-                        <div class="help-inline text-warning" id="mensagem-login"></div>
                     </div>
                     <label for="">usuário:</label>
                     <input type="text" class="form-control" id="campo_usuario" name="usuario" placeholder="Usuário" />
