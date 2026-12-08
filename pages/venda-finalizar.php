@@ -47,7 +47,7 @@ $vendasJson = json_encode($vendas);
     <!-- Core theme CSS (includes Bootstrap)-->
     <link href="../assets/css/styles.css?v=8" rel="stylesheet" />
     <link href="../assets/css/estilo.css" rel="stylesheet" />
-    <script src="../assets/js/script-local.js?v=3"></script>
+    <script src="../assets/js/script-local.js?v=6"></script>
     <?php echo sessionJs(); ?>
     <script type="text/javascript">
         document.addEventListener("DOMContentLoaded", function () {
@@ -140,12 +140,10 @@ $vendasJson = json_encode($vendas);
     </section>
     <!-- Bootstrap core JavaScript -->
     <!-- Bootstrap core JS -->
-    <!--  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script> -->
-    <script src="../assets/js/jquery-3.5.1.min.js"></script>
     <script src="../assets/bootstrap-5.3.3-dist/js/bootstrap.bundle.min.js"></script>
     <script src="../assets/fontawesome-free-5.15.1-web/js/all.js"> </script>
     <!-- Core theme JS-->
-    <script src="../assets/js/scripts.js?v=3"></script>
+    <script src="../assets/js/scripts.js?v=4"></script>
     <!-- MODAL-->
     <?php
     $produto_dao = new Componente();

@@ -11,9 +11,8 @@ administrativo para produtos, usuários e vendas.
 - Apache com `mod_rewrite` e `AllowOverride All` (o projeto usa `.htaccess`).
 
 O front-end usa **Bootstrap 5.3.3** local (`assets/bootstrap-5.3.3-dist`), com
-o tema Start Bootstrap Freelancer por cima. jQuery 3.5.1 continua carregado
-porque o código da aplicação ainda usa `$` para AJAX e seletores — o Bootstrap
-5 não depende dele.
+o tema Start Bootstrap Freelancer por cima, e **JavaScript puro** (`fetch` e
+DOM nativo) — o projeto não carrega mais jQuery.
 
 No XAMPP, a pasta do projeto fica em `htdocs/pequia` e o endereço é
 `http://localhost/pequia/`.
@@ -176,6 +175,4 @@ para `public/`.
   exigem token;
 - **CORS**: `config/api-config.php` responde `Access-Control-Allow-Origin: *`
   em endpoints administrativos e deveria sair;
-- **remover jQuery**: o Bootstrap 5 não exige mais; falta trocar os `$` de AJAX
-  e seletores por `fetch`/DOM nativo;
 - **testes**: PHPUnit para os fluxos críticos (login, CSRF, carrinho, venda).

@@ -36,8 +36,8 @@ $observacaoMensagem = match ($observacaoStatus) {
     <!-- Core theme CSS (includes Bootstrap)-->
     <link href="../assets/css/styles.css?v=8" rel="stylesheet" />
     <link href="../assets/css/estilo.css?v=7" rel="stylesheet" />
-    <script src="../assets/js/script-local.js?v=3"></script>
-    <script src="funcoes-sistema.js?v=3"></script>
+    <script src="../assets/js/script-local.js?v=6"></script>
+    <script src="funcoes-sistema.js?v=4"></script>
     <?php echo sessionJs(); ?>
     <?php if ($observacaoMensagem !== null): ?>
         <script>
@@ -98,17 +98,13 @@ $observacaoMensagem = match ($observacaoStatus) {
 
     <!-- Bootstrap core JavaScript -->
     <!-- Bootstrap core JS -->
-    <!--  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script> -->
 
-    <script src="../assets/js/jquery-3.5.1.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css">
     <script src="../assets/bootstrap-5.3.3-dist/js/bootstrap.bundle.min.js"></script>
     <!-- Third party plugin JS-->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-easing/1.4.1/jquery.easing.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/magnific-popup.js/1.1.0/jquery.magnific-popup.min.js"></script>
     <script src="../assets/fontawesome-free-5.15.1-web/js/all.js"> </script>
     <!-- Core theme JS-->
-    <script src="../assets/js/scripts.js?v=3"></script>
+    <script src="../assets/js/scripts.js?v=4"></script>
 </body>
 
 </html>

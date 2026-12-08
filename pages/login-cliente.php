@@ -17,82 +17,85 @@ require_once __DIR__ . '/../config/auth.php';
     <!-- Core theme CSS (includes Bootstrap)-->
     <link href="../assets/css/styles.css?v=8" rel="stylesheet" />
     <link href="../assets/css/estilo.css" rel="stylesheet" />
-    <script src="../assets/js/script-local.js?v=3"></script>
+    <script src="../assets/js/script-local.js?v=6"></script>
     <?php echo sessionJs(); ?>
     <script type="text/javascript">
         document.addEventListener("DOMContentLoaded", function () {
-            function verificaLoginExistente(login) {
-                $.ajax({
-                    url: `../controllers/usuarios-controller.php`,
-                    method: 'get',
-                    data: {
-                        'verificar-login': true,
-                        login
-                    },
-                    success: function (data) {
-                        $('#erro_login').html(data);
-                        $('#erro_loginup').html(data);
-                    }
-                });
+            const campoLogin = document.getElementById('in_m_c_login');
+            const form = document.getElementById('form_contato');
+            const botao = document.getElementById('btn_salvar_contato');
+
+            function definirTexto(id, texto) {
+                const elemento = document.getElementById(id);
+
+                if (elemento) {
+                    elemento.textContent = texto || '';
+                }
             }
-            $("#in_m_c_login").keyup(function () {
-                verificaLoginExistente($("#in_m_c_login").val());
+
+            async function verificarLogin(login) {
+                if (!login) {
+                    definirTexto('erro_login', '');
+                    return;
+                }
+
+                try {
+                    const url = '../controllers/usuarios-controller.php?verificar-login=1&login=' +
+                        encodeURIComponent(login);
+                    const resposta = await fetch(url, { headers: { 'Accept': 'application/json' } });
+                    const texto = await resposta.text();
+
+                    definirTexto('erro_login', texto);
+                    definirTexto('erro_loginup', texto);
+                } catch (erro) {
+                    definirTexto('erro_login', '');
+                }
+            }
+
+            campoLogin.addEventListener('input', function () {
+                verificarLogin(campoLogin.value);
             });
 
+            const erros = {
+                'erro_nome': 1,
+                'erro_endereco': 2,
+                'erro_telefone': 3,
+                'erro_email1': 4,
+                'erro_email2': 5,
+                'erro_sexo': 6,
+                'erro_senha': 7,
+                'erro_senha2': 8,
+                'erro_login': 9
+            };
 
-            $('#btn_salvar_contato').click(function () {
-                const usuarioNovo = $('#form_contato').serialize();
-                console.log('usuarioNovo',);
-                $.ajax({
-                    url: `../controllers/usuarios-controller.php`,
-                    method: 'post',
-                    dataType: 'json',
-                    data: usuarioNovo + '&tipo=CLIENTE',
-                    success: function (data) {
-                        console.log('modal criacao', data);
-                        const validacao = data.error;
-                        if (validacao[0].valido !== 'false') {
-                            window.location.href = 'loja.php';
-                        } else {
-                            $('#erro_nome').html('');
-                            $('#erro_endereco').html('');
-                            $('#erro_telefone').html('');
-                            $('#erro_email1').html('');
-                            $('#erro_email2').html('');
-                            $('#erro_sexo').html('');
-                            $('#erro_login').html('');
-                            $('#erro_senha').html('');
-                            $('#erro_senha2').html('');
-                            if (validacao[1].temErro) {
-                                $('#erro_nome').html(validacao[1].motivo);
-                            }
-                            if (validacao[2].temErro) {
-                                $('#erro_endereco').html(validacao[2].motivo);
-                            }
-                            if (validacao[3].temErro) {
-                                $('#erro_telefone').html(validacao[3].motivo);
-                            }
-                            if (validacao[4].temErro) {
-                                $('#erro_email1').html(validacao[4].motivo);
-                            }
-                            if (validacao[5].temErro) {
-                                $('#erro_email2').html(validacao[5].motivo);
-                            }
-                            if (validacao[6].temErro) {
-                                $('#erro_sexo').html(validacao[6].motivo);
-                            }
-                            if (validacao[7].temErro) {
-                                $('#erro_senha').html(validacao[7].motivo);
-                            }
-                            if (validacao[8].temErro) {
-                                $('#erro_senha2').html(validacao[8].motivo);
-                            }
-                            if (validacao[9].temErro) {
-                                $('#erro_login').html(validacao[9].motivo);
-                            }
-                        }
+            botao.addEventListener('click', async function () {
+                const dados = new FormData(form);
+                dados.append('tipo', 'CLIENTE');
+
+                try {
+                    const resposta = await enviarPost('../controllers/usuarios-controller.php', dados);
+                    const retorno = resposta.json || {};
+                    const validacao = retorno.error || [];
+
+                    if (validacao[0] && validacao[0].valido !== 'false') {
+                        window.location.href = 'loja.php';
+                        return;
                     }
-                });
+
+                    Object.keys(erros).forEach(function (id) {
+                        definirTexto(id, '');
+                    });
+
+                    Object.keys(erros).forEach(function (id) {
+                        const item = validacao[erros[id]];
+
+                        if (item && item.temErro) {
+                            definirTexto(id, item.motivo);
+                        }
+                    });
+                } catch (erro) {
+                    definirTexto('erro_login', 'Não foi possível cadastrar. Tente novamente.');
+                }
             });
         });
     </script>
@@ -205,12 +208,10 @@ require_once __DIR__ . '/../config/auth.php';
     </div>
     <!-- Bootstrap core JavaScript -->
     <!-- Bootstrap core JS -->
-    <!--  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script> -->
-    <script src="../assets/js/jquery-3.5.1.min.js"></script>
     <script src="../assets/bootstrap-5.3.3-dist/js/bootstrap.bundle.min.js"></script>
     <script src="../assets/fontawesome-free-5.15.1-web/js/all.js"> </script>
     <!-- Core theme JS-->
-    <script src="../assets/js/scripts.js?v=3"></script>
+    <script src="../assets/js/scripts.js?v=4"></script>
 </body>
 
 </html>

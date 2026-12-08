@@ -20,55 +20,55 @@ $erro = isset($_GET['erro']) ? (int) $_GET['erro'] : 0;
 
     <link href="assets/css/styles.css?v=8" rel="stylesheet" />
     <link href="assets/css/estilo.css?v=7" rel="stylesheet" />
-    <script src="assets/js/script-local.js?v=3"></script>
-    <script src="pages/funcoes-sistema.js?v=3"></script>
+    <script src="assets/js/script-local.js?v=6"></script>
+    <script src="pages/funcoes-sistema.js?v=4"></script>
     <?php echo sessionJs(); ?>
     <script type="text/javascript">
 
         document.addEventListener("DOMContentLoaded", function () {
-            $('#btn_login').click(function () {
-                // POST: a senha vai no corpo, nunca na URL.
-                const dadosLogin = $('#form-login').serialize();
-                $.ajax({
-                    url: 'controllers/usuarios-controller.php',
-                    method: 'post',
-                    dataType: 'json',
-                    data: dadosLogin,
-                    success: function (data) {
-                        if (!data.id) {
-                            escreverMensagemNaTela(
-                                (data && data.mensagem) || 'Usuário ou senha incorretos',
-                                'erro'
-                            );
-                        } else {
-                            if (data.precisa_trocar_senha) {
-                                window.location.href = 'pages/trocar-senha.php';
-                                return;
-                            }
+            const formLogin = document.getElementById('form-login');
+            const botaoLogin = document.getElementById('btn_login');
 
-                            if (data['tipo'] === 'CLIENTE') {
-                                window.location.href = 'pages/loja.php';
-                            } else {
-                                window.location.href = 'pages/home.php';
-                            }
-                        }
-                    },
-                    error: function (xhr) {
-                        const resposta = xhr.responseJSON;
+            async function entrar() {
+                try {
+                    const resposta = await enviarPost(
+                        'controllers/usuarios-controller.php',
+                        new FormData(formLogin)
+                    );
+                    const dados = resposta.json || {};
+
+                    if (!dados.id) {
                         escreverMensagemNaTela(
-                            (resposta && resposta.erro) || 'Não foi possível entrar. Recarregue a página e tente de novo.',
+                            dados.mensagem || 'Usuário ou senha incorretos',
                             'erro'
                         );
+                        return;
                     }
-                })
-            })
 
-            // Enter no formulário também entra pelo AJAX (sem recarregar a
+                    if (dados.precisa_trocar_senha) {
+                        window.location.href = 'pages/trocar-senha.php';
+                        return;
+                    }
+
+                    window.location.href = dados.tipo === 'CLIENTE'
+                        ? 'pages/loja.php'
+                        : 'pages/home.php';
+                } catch (erro) {
+                    escreverMensagemNaTela(
+                        'Não foi possível entrar. Recarregue a página e tente de novo.',
+                        'erro'
+                    );
+                }
+            }
+
+            botaoLogin.addEventListener('click', entrar);
+
+            // Enter no formulário também entra pelo fetch (sem recarregar a
             // página nem mandar os campos pela URL).
-            $('#form-login').on('submit', function (evento) {
+            formLogin.addEventListener('submit', function (evento) {
                 evento.preventDefault();
-                $('#btn_login').click();
-            })
+                entrar();
+            });
         }) 
     </script>
 </head>
@@ -229,17 +229,11 @@ $erro = isset($_GET['erro']) ? (int) $_GET['erro'] : 0;
     </footer>
     <!-- Bootstrap core JavaScript -->
     <!-- Bootstrap core JS -->
-    <script src="assets/js/jquery-3.5.1.min.js"></script>
     <script src="assets/bootstrap-5.3.3-dist/js/bootstrap.bundle.min.js"></script>
     <!-- Third party plugin JS-->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-easing/1.4.1/jquery.easing.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/magnific-popup.js/1.1.0/jquery.magnific-popup.min.js"></script>
     <script src="assets/fontawesome-free-5.15.1-web/js/all.js"> </script>
     <!-- Core theme JS-->
-    <script src="assets/js/scripts.js?v=3"></script>
-</body>
-
-</html>
+    <script src="assets/js/scripts.js?v=4"></script>
 
 
 <!-- BEGIN # MODAL LOGIN -->
@@ -281,3 +275,5 @@ $erro = isset($_GET['erro']) ? (int) $_GET['erro'] : 0;
     </div>
 </div>
 <!-- END # MODAL LOGIN -->
+</body>
+</html>

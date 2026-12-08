@@ -28,8 +28,8 @@ $destino = ($usuario['tipo'] ?? '') === 'ADMINISTRADOR'
     <title>Pequiá — Trocar senha</title>
     <link href="../assets/css/styles.css?v=8" rel="stylesheet" />
     <link href="../assets/css/estilo.css?v=7" rel="stylesheet" />
-    <script src="../assets/js/script-local.js?v=3"></script>
-    <script src="funcoes-sistema.js?v=3"></script>
+    <script src="../assets/js/script-local.js?v=6"></script>
+    <script src="funcoes-sistema.js?v=4"></script>
     <?php echo sessionJs(); ?>
     <?php if ($ok): ?>
         <script>
@@ -100,10 +100,9 @@ $destino = ($usuario['tipo'] ?? '') === 'ADMINISTRADOR'
         </div>
     </div>
 
-    <script src="../assets/js/jquery-3.5.1.min.js"></script>
     <script src="../assets/bootstrap-5.3.3-dist/js/bootstrap.bundle.min.js"></script>
     <script src="../assets/fontawesome-free-5.15.1-web/js/all.js"></script>
-    <script src="../assets/js/scripts.js?v=3"></script>
+    <script src="../assets/js/scripts.js?v=4"></script>
 </body>
 
 </html>

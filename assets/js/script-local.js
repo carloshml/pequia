@@ -151,6 +151,96 @@ function urlSair() {
 }
 
 /**
+ * POST de formulário via fetch. Devolve { ok, status, json, texto }.
+ *
+ * @param {string} url
+ * @param {FormData|Object|URLSearchParams} dados
+ */
+async function enviarPost(url, dados) {
+  const corpo = dados instanceof FormData || dados instanceof URLSearchParams
+    ? dados
+    : new URLSearchParams(dados);
+  const opcoes = { method: 'POST', body: corpo };
+
+  if (corpo instanceof URLSearchParams) {
+    opcoes.headers = { 'Content-Type': 'application/x-www-form-urlencoded' };
+  }
+
+  const resposta = await fetch(url, opcoes);
+  const texto = await resposta.text();
+  let json = null;
+
+  try {
+    json = texto ? JSON.parse(texto) : null;
+  } catch (erro) {
+    json = null;
+  }
+
+  return { ok: resposta.ok, status: resposta.status, json, texto };
+}
+
+function abrirModal(id) {
+  const elemento = document.getElementById(id);
+
+  if (elemento && window.bootstrap) {
+    bootstrap.Modal.getOrCreateInstance(elemento).show();
+  }
+}
+
+function fecharModalForcado(elemento) {
+  elemento.classList.remove('show');
+  elemento.style.display = 'none';
+  elemento.setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('modal-open');
+  document.body.style.removeProperty('overflow');
+  document.body.style.removeProperty('padding-right');
+  document.querySelectorAll('.modal-backdrop').forEach(function (backdrop) {
+    backdrop.remove();
+  });
+}
+
+function fecharModal(id) {
+  const elemento = document.getElementById(id);
+
+  if (!elemento || !window.bootstrap) {
+    return;
+  }
+
+  bootstrap.Modal.getOrCreateInstance(elemento).hide();
+
+  // Em alguns casos o Bootstrap deixa _isTransitioning preso e o hide() não
+  // conclui. Se o modal ainda estiver aberto depois da transição, força o
+  // fechamento e limpa o backdrop.
+  window.setTimeout(function () {
+    if (elemento.classList.contains('show')) {
+      fecharModalForcado(elemento);
+    }
+  }, 300);
+}
+
+// Fallback para os botões data-bs-dismiss="modal": se o Bootstrap não concluir
+// a transição, fecha o modal e remove o backdrop.
+document.addEventListener('click', function (evento) {
+  const botao = evento.target.closest('[data-bs-dismiss="modal"]');
+
+  if (!botao) {
+    return;
+  }
+
+  const modal = botao.closest('.modal');
+
+  if (!modal) {
+    return;
+  }
+
+  window.setTimeout(function () {
+    if (modal.classList.contains('show')) {
+      fecharModalForcado(modal);
+    }
+  }, 300);
+});
+
+/**
  * Encerra a sessão no servidor (controllers/sair.php apaga a sessão do banco).
  */
 function sair() {

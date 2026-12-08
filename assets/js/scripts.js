@@ -3,77 +3,96 @@
 * Copyright 2013-2021 Start Bootstrap
 * Licensed under MIT (https://github.com/StartBootstrap/startbootstrap-freelancer/blob/master/LICENSE)
 */
-(function ($) {
-  "use strict"; // Start of use strict
+(function () {
+  'use strict';
 
-  // Smooth scrolling using anime.js
-  $('a.js-scroll-trigger[href*="#"]:not([href="#"])').on('click', function () {
-      if (
-          location.pathname.replace(/^\//, "") ==
-          this.pathname.replace(/^\//, "") &&
-          location.hostname == this.hostname
-      ) {
-          var target = $(this.hash);
-          target = target.length ?
-              target :
-              $("[name=" + this.hash.slice(1) + "]");
-          if (target.length) {
-              anime({
-                  targets: 'html, body',
-                  scrollTop: target.offset().top - 72,
-                  duration: 1000,
-                  easing: 'easeInOutExpo'
-              });
-              return false;
-          }
+  const mainNav = document.getElementById('mainNav');
+
+  // Smooth scrolling para links internos
+  document.querySelectorAll('a.js-scroll-trigger[href*="#"]:not([href="#"])').forEach(function (link) {
+    link.addEventListener('click', function (event) {
+      const mesmaPagina = location.pathname.replace(/^\//, '') === this.pathname.replace(/^\//, '') &&
+        location.hostname === this.hostname;
+
+      if (!mesmaPagina || this.hash === '') {
+        return;
       }
-  });
 
-  // Scroll to top button appear
-  $(document).scroll(function () {
-      var scrollDistance = $(this).scrollTop();
-      if (scrollDistance > 100) {
-          $('.scroll-to-top').fadeIn();
-      } else {
-          $('.scroll-to-top').fadeOut();
+      const destino = document.querySelector(this.hash);
+
+      if (!destino) {
+        return;
       }
-  });
 
-  // Closes responsive menu when a scroll trigger link is clicked
-  $('.js-scroll-trigger').click(function () {
-      document.querySelectorAll('.navbar-collapse.show').forEach(function (el) {
-          bootstrap.Collapse.getOrCreateInstance(el).hide();
+      event.preventDefault();
+      window.scrollTo({
+        top: destino.getBoundingClientRect().top + window.scrollY - 72,
+        behavior: 'smooth'
       });
+    });
   });
 
-  // Activate scrollspy to add active class to navbar items on scroll
-  new bootstrap.ScrollSpy(document.body, {
+  // Botão "voltar ao topo"
+  const atualizarScrollTop = function () {
+    document.querySelectorAll('.scroll-to-top').forEach(function (elemento) {
+      elemento.style.display = window.scrollY > 100 ? 'block' : 'none';
+    });
+  };
+  window.addEventListener('scroll', atualizarScrollTop, { passive: true });
+  atualizarScrollTop();
+
+  // Fecha o menu responsivo ao clicar em um link
+  document.querySelectorAll('.js-scroll-trigger').forEach(function (link) {
+    link.addEventListener('click', function () {
+      document.querySelectorAll('.navbar-collapse.show').forEach(function (collapse) {
+        if (window.bootstrap) {
+          bootstrap.Collapse.getOrCreateInstance(collapse).hide();
+        }
+      });
+    });
+  });
+
+  // Scrollspy do Bootstrap 5
+  if (mainNav && window.bootstrap) {
+    new bootstrap.ScrollSpy(document.body, {
       target: '#mainNav',
       rootMargin: '0px 0px -80px 0px'
-  });
+    });
+  }
 
-  // Collapse Navbar
-  var navbarCollapse = function () {
-      if ($("#mainNav").offset().top > 100) {
-          $("#mainNav").addClass("navbar-shrink");
-      } else {
-          $("#mainNav").removeClass("navbar-shrink");
-      }
+  // Compacta a navbar ao rolar
+  const compactarNavbar = function () {
+    if (!mainNav) {
+      return;
+    }
+
+    mainNav.classList.toggle('navbar-shrink', window.scrollY > 100);
   };
-  // Collapse now if page is not at top
-  navbarCollapse();
-  // Collapse the navbar when page is scrolled
-  $(window).scroll(navbarCollapse);
+  window.addEventListener('scroll', compactarNavbar, { passive: true });
+  compactarNavbar();
 
-  // Floating label headings for the contact form
-  $(function () {
-      $("body").on("input propertychange", ".floating-label-form-group", function (e) {
-          $(this).toggleClass("floating-label-form-group-with-value", !!$(e.target).val());
-      }).on("focus", ".floating-label-form-group", function () {
-          $(this).addClass("floating-label-form-group-with-focus");
-      }).on("blur", ".floating-label-form-group", function () {
-          $(this).removeClass("floating-label-form-group-with-focus");
-      });
+  // Floating labels (usado pelo formulário de contato do tema)
+  document.body.addEventListener('input', function (event) {
+    const grupo = event.target.closest('.floating-label-form-group');
+
+    if (grupo) {
+      grupo.classList.toggle('floating-label-form-group-with-value', !!event.target.value);
+    }
   });
 
-})(jQuery); // End of use strict
+  document.body.addEventListener('focusin', function (event) {
+    const grupo = event.target.closest('.floating-label-form-group');
+
+    if (grupo) {
+      grupo.classList.add('floating-label-form-group-with-focus');
+    }
+  });
+
+  document.body.addEventListener('focusout', function (event) {
+    const grupo = event.target.closest('.floating-label-form-group');
+
+    if (grupo) {
+      grupo.classList.remove('floating-label-form-group-with-focus');
+    }
+  });
+})();

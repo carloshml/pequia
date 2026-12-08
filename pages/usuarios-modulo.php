@@ -19,8 +19,7 @@ include_once('componente-login.php');
     <!-- Using Font Awesome CDN instead of local file -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css">
     <link href="../assets/css/styles.css?v=8" rel="stylesheet" />
-    <script src="../assets/js/jquery-3.5.1.min.js"></script>
-    <script src="../assets/js/script-local.js?v=3"></script>
+    <script src="../assets/js/script-local.js?v=6"></script>
     <?php echo sessionJs(); ?>
     <style>
         :root {
@@ -222,156 +221,195 @@ include_once('componente-login.php');
 
     <script type="text/javascript">
         // Your JavaScript code remains the same, just updating the table row generation
-        function atualizarContatos() {
-            var myInit = {
-                method: 'GET',
-                headers: {},
-                cache: 'default'
-            };
-            fetch(`../controllers/usuarios-controller.php?atulizar-usuarios=true`, myInit)
-                .then(response => {
-                    var contentType = response.headers.get("content-type");
-                    if (contentType && contentType.indexOf("application/json") !== -1) {
-                        return response.json().then(function (usuarios) {
-                            let textoUsu = '';
-                            for (const usuario of usuarios) {
-                                const nomeIniciais = usuario.nome.split(' ').map(n => n[0]).join('').toUpperCase();
-                                const tipoBadge = usuario.tipo === 'ADMINISTRADOR' ?
-                                    '<span class="badge badge-admin">ADMIN</span>' :
-                                    '<span class="badge badge-client">CLIENTE</span>';
-                                const pendenteBadge = usuario.precisa_trocar_senha ?
-                                    ' <span class="badge bg-warning text-dark" title="Troca de senha pendente">senha</span>' :
-                                    '';
+        function definirTexto(id, texto) {
+            const elemento = document.getElementById(id);
 
-                                textoUsu += '<tr>';
-                                textoUsu += '<td>' + usuario.id + '</td>';
-                                textoUsu += '<td><div class="user-avatar">' + nomeIniciais.substring(0, 2) + '</div>' + usuario.nome + '</td>';
-                                textoUsu += '<td>' + usuario.login + '</td>';
-                                textoUsu += '<td>' + (usuario.endereco || '-') + '</td>';
-                                textoUsu += '<td><div>' + (usuario.telefone || '-') + '</div><small class="text-muted">' + usuario.email + '</small></td>';
-                                textoUsu += '<td>' + tipoBadge + pendenteBadge + '</td>';
-                                textoUsu += '<td>';
-                                textoUsu += '<a class="btn btn-info btn-table btn_ler_contato" id="btnrd_' + usuario.id + '" data-bs-toggle="modal" data-bs-target="#modal_read" title="Visualizar"><i class="fas fa-eye"></i></a>';
-                                textoUsu += '<a class="btn btn-warning btn-table btn_update_contato" id="btnupdt_' + usuario.id + '" data-bs-toggle="modal" data-bs-target="#modal_update" title="Editar"><i class="fas fa-edit"></i></a>';
-                                textoUsu += '<a class="btn btn-danger btn-table btn_apaga_contato" id="btndlt_' + usuario.id + '" data-bs-toggle="modal" data-bs-target="#modal_delete" title="Excluir"><i class="fas fa-trash"></i></a>';
-                                textoUsu += '</td>';
-                                textoUsu += '</tr>';
-                            }
-                            $('#todo_contatos').html(textoUsu);
-                        });
-                    } else {
-                        console.log("Oops, we haven't got JSON!");
-                    }
+            if (elemento) {
+                elemento.textContent = texto || '';
+            }
+        }
+
+        function definirValor(id, valor) {
+            const elemento = document.getElementById(id);
+
+            if (elemento) {
+                elemento.value = valor === null || valor === undefined ? '' : valor;
+            }
+        }
+
+        function atualizarContatos() {
+            fetch('../controllers/usuarios-controller.php?atulizar-usuarios=true')
+                .then(function (resposta) {
+                    return resposta.json();
                 })
-                .catch(e => {
-                    console.log('error:  ', e);
+                .then(function (usuarios) {
+                    let textoUsu = '';
+
+                    usuarios.forEach(function (usuario) {
+                        const nomeIniciais = usuario.nome.split(' ').map(function (n) {
+                            return n[0];
+                        }).join('').toUpperCase();
+                        const tipoBadge = usuario.tipo === 'ADMINISTRADOR'
+                            ? '<span class="badge badge-admin">ADMIN</span>'
+                            : '<span class="badge badge-client">CLIENTE</span>';
+                        const pendenteBadge = usuario.precisa_trocar_senha
+                            ? ' <span class="badge bg-warning text-dark" title="Troca de senha pendente">senha</span>'
+                            : '';
+
+                        textoUsu += '<tr>';
+                        textoUsu += '<td>' + usuario.id + '</td>';
+                        textoUsu += '<td><div class="user-avatar">' + nomeIniciais.substring(0, 2) + '</div>' + usuario.nome + '</td>';
+                        textoUsu += '<td>' + usuario.login + '</td>';
+                        textoUsu += '<td>' + (usuario.endereco || '-') + '</td>';
+                        textoUsu += '<td><div>' + (usuario.telefone || '-') + '</div><small class="text-muted">' + usuario.email + '</small></td>';
+                        textoUsu += '<td>' + tipoBadge + pendenteBadge + '</td>';
+                        textoUsu += '<td>';
+                        textoUsu += '<a class="btn btn-info btn-table btn_ler_contato" id="btnrd_' + usuario.id + '" data-bs-toggle="modal" data-bs-target="#modal_read" title="Visualizar"><i class="fas fa-eye"></i></a>';
+                        textoUsu += '<a class="btn btn-warning btn-table btn_update_contato" id="btnupdt_' + usuario.id + '" data-bs-toggle="modal" data-bs-target="#modal_update" title="Editar"><i class="fas fa-edit"></i></a>';
+                        textoUsu += '<a class="btn btn-danger btn-table btn_apaga_contato" id="btndlt_' + usuario.id + '" data-bs-toggle="modal" data-bs-target="#modal_delete" title="Excluir"><i class="fas fa-trash"></i></a>';
+                        textoUsu += '</td>';
+                        textoUsu += '</tr>';
+                    });
+
+                    document.getElementById('todo_contatos').innerHTML = textoUsu;
+                })
+                .catch(function (erro) {
+                    console.error('Erro ao listar usuários', erro);
                 });
         }
 
-        // Event handlers moved outside the atualizarContatos function
-        $(document).ready(function () {
-            // Delegate event handlers using `.on()` — this binds to *future* rows
-            $('#contactsTable tbody').on('click', '.btn_apaga_contato', function () {
+        async function carregarUsuario(id, modo) {
+            try {
+                const resposta = await fetch('../controllers/usuarios-controller.php?id=' + encodeURIComponent(id), {
+                    headers: { 'Accept': 'application/json' }
+                });
+                const usuario = await resposta.json();
 
+                if (modo === 'read') {
+                    definirTexto('rd_nome_contato', usuario.nome);
+                    definirTexto('rd_endereco_contato', usuario.endereco);
+                    definirTexto('rd_telefone_contato', usuario.telefone);
+                    definirTexto('rd_email_contato', usuario.email);
+                    definirTexto('rd_sexo_contato', usuario.sexo);
+                    definirTexto('rd_login_contato', usuario.login);
+                    return;
+                }
 
-                const id_contato = this.id.split('_')[1];
-                document.getElementById('btn-deletar-contato-concluir')
-                    .setAttribute('idDeletar', id_contato);
+                definirValor('input_id_contato', id);
+                document.getElementById('btn_concluir_update_contato').setAttribute('data-id', id);
+                definirValor('input_nome_contato', usuario.nome);
+                definirValor('input_login_contato', usuario.login);
+                definirValor('input_endereco_contato', usuario.endereco);
+                definirValor('input_telefone_contato', usuario.telefone);
+                definirValor('input_email_contato', usuario.email);
+                definirValor('select_tipo_contato', usuario.tipo || 'CLIENTE');
+                document.getElementById('sexo_M').checked = usuario.sexo === 'M';
+                document.getElementById('sexo_F').checked = usuario.sexo === 'F';
+            } catch (erro) {
+                console.error('Erro ao carregar usuário', erro);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const corpoTabela = document.querySelector('#contactsTable tbody');
+
+            corpoTabela.addEventListener('click', function (evento) {
+                const apagar = evento.target.closest('.btn_apaga_contato');
+
+                if (apagar) {
+                    document.getElementById('btn-deletar-contato-concluir')
+                        .setAttribute('idDeletar', apagar.id.split('_')[1]);
+                    return;
+                }
+
+                const ler = evento.target.closest('.btn_ler_contato');
+
+                if (ler) {
+                    carregarUsuario(ler.id.split('_')[1], 'read');
+                    return;
+                }
+
+                const editar = evento.target.closest('.btn_update_contato');
+
+                if (editar) {
+                    carregarUsuario(editar.id.split('_')[1], 'edit');
+                }
             });
 
-            // Exclusão: POST com o token CSRF da sessão (o endpoint recusa GET
-            // e POST sem token).
-            $('#btn-deletar-contato-concluir').click(function () {
+            document.getElementById('btn-deletar-contato-concluir').addEventListener('click', async function () {
                 const idContato = this.getAttribute('idDeletar');
 
                 if (!idContato) {
                     return;
                 }
 
-                $.ajax({
-                    url: '../controllers/delete.php',
-                    method: 'post',
-                    dataType: 'json',
-                    data: {
+                try {
+                    const resposta = await enviarPost('../controllers/delete.php', {
                         id: idContato,
                         csrf_token: sessaoAtual().csrfToken
-                    },
-                    success: function (resposta) {
-                        bootstrap.Modal.getOrCreateInstance(document.getElementById('modal_delete')).hide();
+                    });
 
-                        if (resposta && resposta.ok) {
-                            atualizarContatos();
-                        } else {
-                            alert((resposta && resposta.erro) || 'Não foi possível excluir o usuário.');
-                        }
-                    },
-                    error: function (xhr) {
-                        const resposta = xhr.responseJSON;
-                        alert((resposta && resposta.erro) || 'Não foi possível excluir o usuário.');
+                    fecharModal('modal_delete');
+
+                    if (resposta.json && resposta.json.ok) {
+                        atualizarContatos();
+                    } else {
+                        alert((resposta.json && resposta.json.erro) || 'Não foi possível excluir o usuário.');
                     }
-                });
+                } catch (erro) {
+                    alert('Não foi possível excluir o usuário.');
+                }
             });
 
-            $('#btn_abrir_modal_para_inserir').click(function () {
-                $('#in_m_c_nome').val('');
-                $('#in_m_c_endereco').val('');
-                $('#in_m_c_telefone').val('');
-                $('#in_m_c_email').val('');
-                $('#in_m_c_senha').val('');
-                $('#in_m_c_senha2').val('');
-                $('#in_m_c_login').val('');
-                $('#sexoM').attr('checked', 'checked');
-                $('#erro_nome').html('');
-                $('#erro_endereco').html('');
-                $('#erro_telefone').html('');
-                $('#erro_email1').html('');
-                $('#erro_email2').html('');
-                $('#erro_sexo').html('');
-                $('#erro_senha').html('');
-                $('#erro_senha2').html('');
-                $('#erro_login').html('');
+            document.getElementById('btn_abrir_modal_para_inserir').addEventListener('click', function () {
+                ['in_m_c_nome', 'in_m_c_endereco', 'in_m_c_telefone', 'in_m_c_email', 'in_m_c_senha', 'in_m_c_senha2', 'in_m_c_login']
+                    .forEach(function (id) { definirValor(id, ''); });
 
+                ['erro_nome', 'erro_endereco', 'erro_telefone', 'erro_email1', 'erro_email2', 'erro_sexo', 'erro_senha', 'erro_senha2', 'erro_login']
+                    .forEach(function (id) { definirTexto(id, ''); });
+
+                document.getElementById('sexoM').checked = true;
             });
 
-            $('#btn_concluir_update_contato').click(function () {
-                const idContato = $('#btn_concluir_update_contato').attr('data-id');
-                $.ajax({
-                    url: '../controllers/update-usuario.php',
-                    method: 'post',
-                    dataType: 'json',
-                    data: 'id=' + idContato + '&' + $('#form_contato_update').serialize(),
-                    success: function (resposta) {
-                        if (resposta && resposta.valido) {
-                            bootstrap.Modal.getOrCreateInstance(document.getElementById('modal_update')).hide();
-                            atualizarContatos();
-                            return;
-                        }
+            document.getElementById('btn_concluir_update_contato').addEventListener('click', async function () {
+                const idContato = document.getElementById('input_id_contato').value || this.getAttribute('data-id');
+                const dados = new FormData(document.getElementById('form_contato_update'));
 
-                        const erros = (resposta && resposta.erros) || {};
-                        const campos = {
-                            '#erro_nomeup': 'nome',
-                            '#erro_enderecoup': 'endereco',
-                            '#erro_telefoneup': 'telefone',
-                            '#erro_email1up': 'email',
-                            '#erro_sexoup': 'sexo',
-                            '#erro_loginup': 'login',
-                            '#erro_tipoup': 'tipo'
-                        };
+                if (idContato) {
+                    dados.append('id', idContato);
+                }
 
-                        Object.keys(campos).forEach(function (seletor) {
-                            $(seletor).html(erros[campos[seletor]] || '');
-                        });
-                    },
-                    error: function (xhr) {
-                        const resposta = xhr.responseJSON;
-                        alert((resposta && resposta.msg) || 'Não foi possível atualizar o usuário.');
+                try {
+                    const resposta = await enviarPost('../controllers/update-usuario.php', dados);
+                    const retorno = resposta.json || {};
+
+                    if (retorno.valido) {
+                        fecharModal('modal_update');
+                        atualizarContatos();
+                        return;
                     }
-                });
+
+                    const erros = retorno.erros || {};
+                    const campos = {
+                        'erro_nomeup': 'nome',
+                        'erro_enderecoup': 'endereco',
+                        'erro_telefoneup': 'telefone',
+                        'erro_email1up': 'email',
+                        'erro_sexoup': 'sexo',
+                        'erro_loginup': 'login',
+                        'erro_tipoup': 'tipo'
+                    };
+
+                    Object.keys(campos).forEach(function (id) {
+                        definirTexto(id, erros[campos[id]] || '');
+                    });
+                } catch (erro) {
+                    alert('Não foi possível atualizar o usuário.');
+                }
             });
 
-            // Exige a troca de senha no próximo login e derruba as sessões.
-            $('#btn_forcar_troca_senha').click(function () {
-                const idContato = $('#input_id_contato').val();
+            document.getElementById('btn_forcar_troca_senha').addEventListener('click', async function () {
+                const idContato = document.getElementById('input_id_contato').value;
 
                 if (!idContato) {
                     return;
@@ -381,132 +419,67 @@ include_once('componente-login.php');
                     return;
                 }
 
-                $.ajax({
-                    url: '../controllers/usuario-forcar-troca-senha.php',
-                    method: 'post',
-                    dataType: 'json',
-                    data: {
+                try {
+                    const resposta = await enviarPost('../controllers/usuario-forcar-troca-senha.php', {
                         id: idContato,
                         csrf_token: sessaoAtual().csrfToken
-                    },
-                    success: function (resposta) {
-                        if (resposta && resposta.ok) {
-                            alert('Troca de senha exigida. O usuário precisará definir uma nova senha no próximo login.');
-                            atualizarContatos();
-                        } else {
-                            alert((resposta && resposta.erro) || 'Não foi possível forçar a troca de senha.');
+                    });
+
+                    if (resposta.json && resposta.json.ok) {
+                        alert('Troca de senha exigida. O usuário precisará definir uma nova senha no próximo login.');
+                        atualizarContatos();
+                    } else {
+                        alert((resposta.json && resposta.json.erro) || 'Não foi possível forçar a troca de senha.');
+                    }
+                } catch (erro) {
+                    alert('Não foi possível forçar a troca de senha.');
+                }
+            });
+
+            document.getElementById('btn_salvar_contato').addEventListener('click', async function () {
+                const dados = new FormData(document.getElementById('form_contato'));
+
+                try {
+                    const resposta = await enviarPost('../controllers/usuarios-controller.php', dados);
+                    const retorno = resposta.json || {};
+                    const validacao = retorno.error || [];
+
+                    if (validacao[0] && validacao[0].valido !== 'false') {
+                        fecharModal('meu_modal');
+                        atualizarContatos();
+                        return;
+                    }
+
+                    const erros = {
+                        'erro_nome': 1,
+                        'erro_endereco': 2,
+                        'erro_telefone': 3,
+                        'erro_email1': 4,
+                        'erro_email2': 5,
+                        'erro_sexo': 6,
+                        'erro_senha': 7,
+                        'erro_senha2': 8,
+                        'erro_login': 9
+                    };
+
+                    Object.keys(erros).forEach(function (id) {
+                        definirTexto(id, '');
+                    });
+
+                    Object.keys(erros).forEach(function (id) {
+                        const item = validacao[erros[id]];
+
+                        if (item && item.temErro) {
+                            definirTexto(id, item.motivo);
                         }
-                    },
-                    error: function (xhr) {
-                        const resposta = xhr.responseJSON;
-                        alert((resposta && resposta.erro) || 'Não foi possível forçar a troca de senha.');
-                    }
-                });
+                    });
+                } catch (erro) {
+                    alert('Não foi possível cadastrar o usuário.');
+                }
             });
 
-            $('#contactsTable tbody').on('click', '.btn_ler_contato', function () {
-                const id_user = this.id.split('_')[1];
-                $.ajax({
-                    url: `../controllers/usuarios-controller.php`,
-                    method: 'get',
-                    data: 'id=' + id_user,
-                    success: function (usuario) {
-                        $('#rd_nome_contato').html(usuario.nome);
-                        $('#rd_endereco_contato').html(usuario.endereco);
-                        $('#rd_telefone_contato').html(usuario.telefone);
-                        $('#rd_email_contato').html(usuario.email);
-                        $('#rd_sexo_contato').html(usuario.sexo);
-                        $('#rd_login_contato').html(usuario.login);
-                    }
-                });
-            });
-
-            $('#btn_salvar_contato').click(function () {
-                $.ajax({
-                    url: `../controllers/usuarios-controller.php`,
-                    method: 'post',
-                    data: $('#form_contato').serialize(),
-                    success: function (data) {
-                        console.log('data salvar ', data);
-                        const validacao = data.error;
-                        if (validacao[0].valido !== 'false') {
-                            bootstrap.Modal.getOrCreateInstance(document.getElementById('meu_modal')).hide();
-                            atualizarContatos();
-                        } else {
-                            $('#erro_nome').html('');
-                            $('#erro_endereco').html('');
-                            $('#erro_telefone').html('');
-                            $('#erro_email1').html('');
-                            $('#erro_email2').html('');
-                            $('#erro_sexo').html('');
-                            $('#erro_login').html('');
-                            $('#erro_senha').html('');
-                            $('#erro_senha2').html('');
-                            if (validacao[1].temErro) {
-                                $('#erro_nome').html(validacao[1].motivo);
-                            }
-                            if (validacao[2].temErro) {
-                                $('#erro_endereco').html(validacao[2].motivo);
-                            }
-                            if (validacao[3].temErro) {
-                                $('#erro_telefone').html(validacao[3].motivo);
-                            }
-                            if (validacao[4].temErro) {
-                                $('#erro_email1').html(validacao[4].motivo);
-                            }
-                            if (validacao[5].temErro) {
-                                $('#erro_email2').html(validacao[5].motivo);
-                            }
-                            if (validacao[6].temErro) {
-                                $('#erro_sexo').html(validacao[6].motivo);
-                            }
-                            if (validacao[7].temErro) {
-                                $('#erro_senha').html(validacao[7].motivo);
-                            }
-                            if (validacao[8].temErro) {
-                                $('#erro_senha2').html(validacao[8].motivo);
-                            }
-                            if (validacao[9].temErro) {
-                                $('#erro_login').html(validacao[9].motivo);
-                            }
-                        }
-                    }
-                });
-            });
-
-            $('#contactsTable tbody').on('click', '.btn_update_contato', function () {
-                const id_user = this.id.split('_')[1];
-                $.ajax({
-                    url: `../controllers/usuarios-controller.php`,
-                    method: 'GET',
-                    data: 'id=' + id_user,
-                    dataType: 'json',
-                    success: function (data) {
-                        $('#input_id_contato').attr('value', id_user);
-                        $('#btn_concluir_update_contato').attr('data-id', id_user);
-                        $('#input_id_user').val(data.id);
-                        $('#input_nome_contato').val(data.nome);
-                        $('#input_login_contato').val(data.login);
-                        $('#input_endereco_contato').val(data.endereco);
-                        $('#input_telefone_contato').val(data.telefone);
-                        $('#input_email_contato').val(data.email);
-                        $('#select_tipo_contato').val(data.tipo || 'CLIENTE');
-                        $('#sexo_M').prop('checked', data.sexo === 'M');
-                        $('#sexo_F').prop('checked', data.sexo === 'F');
-                    },
-                    error: function (xhr, status, error) {
-                        console.error('Error loading contact for edit:', error);
-                    }
-                });
-            });
-
-            // Initialize the contacts
             atualizarContatos();
-        });
-    </script>
-</body>
-
-</html>
+        });    </script>
 
 <!-- Modal Create -->
 <div class="modal fade" id="meu_modal" tabindex="-1" role="dialog" aria-labelledby="Modais" aria-hidden="true">
@@ -822,3 +795,5 @@ include_once('componente-login.php');
             </div>
         </div>
     </div>
+</body>
+</html>
