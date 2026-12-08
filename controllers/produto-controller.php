@@ -320,8 +320,13 @@ class ProdutoController
                 echo '            <div class="d-flex flex-wrap align-items-center">';
                 echo '              <label for="quantidade" class="visually-hidden">Quantidade</label>';
                 echo '              <input type="number" id="quantidade" name="quantidade" value="1" class="form-control me-2" style="width: 90px;" required>';
-                echo '              <button type="submit" class="btn btn-warning me-2" ' . (!$usuarioLogado ? 'disabled' : '') . '>Adicionar</button>';
-                echo '              <button type="button" id="btn_ver_compra" class="btn btn-info btn_ver_compra" ' . (!$usuarioLogado ? 'disabled' : '') . '>Ver Total</button>';
+
+                $atributosLogin = !$usuarioLogado
+                    ? ' data-requer-login="1" aria-disabled="true" title="Olá, para essa ação é necessário o login" data-bs-toggle="tooltip" data-bs-placement="top"'
+                    : '';
+
+                echo '              <button type="submit" class="btn btn-warning me-2"' . $atributosLogin . '>Adicionar</button>';
+                echo '              <button type="button" id="btn_ver_compra" class="btn btn-info' . ($usuarioLogado ? ' btn_ver_compra' : '') . '"' . $atributosLogin . '>Ver Total</button>';
                 echo '            </div>';
                 echo '          </form>';
                 echo '        </div>'; // card-body

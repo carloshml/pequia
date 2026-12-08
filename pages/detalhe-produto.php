@@ -164,6 +164,34 @@ $vendasJson = json_encode($vendas);
                 botao.addEventListener('click', mostrarProdutos);
             });
 
+            document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (elemento) {
+                if (window.bootstrap) {
+                    new bootstrap.Tooltip(elemento);
+                }
+            });
+
+            document.querySelectorAll('[data-requer-login="1"]').forEach(function (elemento) {
+                elemento.addEventListener('click', function (evento) {
+                    evento.preventDefault();
+                    evento.stopImmediatePropagation();
+                    escreverMensagemNaTela('Olá, para essa ação é necessário o login', 'erro');
+
+                    if (window.bootstrap) {
+                        bootstrap.Tooltip.getOrCreateInstance(elemento).show();
+                    }
+                });
+            });
+
+            const formCompra = document.querySelector('form[action*="adicionar_venda_item"]');
+
+            if (formCompra && formCompra.querySelector('[data-requer-login="1"]')) {
+                formCompra.addEventListener('submit', function (evento) {
+                    evento.preventDefault();
+                    evento.stopImmediatePropagation();
+                    escreverMensagemNaTela('Olá, para essa ação é necessário o login', 'erro');
+                });
+            }
+
             document.getElementById('btn-fechar-painel-compra').addEventListener('click', fecharPainel);
 
             document.getElementById('painel-compra').addEventListener('click', function (evento) {
