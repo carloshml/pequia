@@ -2,6 +2,7 @@
 
 include_once(__DIR__ . '/../config/bd.class.php');
 include_once(__DIR__ . '/../config/api-config.php');
+require_once __DIR__ . '/../config/migracoes.php';
 include_once(__DIR__ . '/../modal/venda.php');
 include_once(__DIR__ . '/../modal/venda_item.php');
 
@@ -52,9 +53,14 @@ class VendaDao
      */
     public function buscarVendaPorId(int $id): ?Venda
     {
+        // Sem a coluna (ALTER bloqueado), a venda ainda abre: a observação
+        // fica vazia em vez de derrubar a consulta.
+        $temObservacao = garantirObservacaoVendedor();
+        $colunaObservacao = $temObservacao ? 'observacao_vendedor, ' : '';
+
         $pdo = Banco::conectar();
         $sql = "SELECT vendas.id, vendas.id_cliente, usuarios.nome AS nome_cliente, usuarios.telefone AS cliente_telefone,
-                   descricao, data_criacao, vl_total, fechada, status
+                   descricao, {$colunaObservacao}data_criacao, vl_total, fechada, status
             FROM vendas
             INNER JOIN usuarios ON vendas.id_cliente = usuarios.id
             WHERE vendas.id = ?";
@@ -73,12 +79,36 @@ class VendaDao
         $venda->nome_cliente = $row['nome_cliente'];
         $venda->cliente_telefone = $row['cliente_telefone'];
         $venda->descricao = $row['descricao'];
+        $venda->observacao_vendedor = $row['observacao_vendedor'] ?? null;
         $venda->data_criacao = $row['data_criacao'];
         $venda->vl_total = $row['vl_total'];
         $venda->fechada = $row['fechada'];
         $venda->status = $row['status'];
 
         return $venda;
+    }
+
+    /**
+     * Grava a observação do vendedor (recado visível para o cliente).
+     */
+    public function salvarObservacaoVendedor(int $vendaId, string $observacao): bool
+    {
+        try {
+            garantirObservacaoVendedor();
+
+            $pdo = Banco::conectar();
+            $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+
+            $stmt = $pdo->prepare('UPDATE vendas SET observacao_vendedor = ? WHERE id = ?');
+
+            return $stmt->execute([$observacao, $vendaId]);
+        } catch (Throwable $e) {
+            error_log('Pequiá/observação do vendedor: ' . $e->getMessage());
+
+            return false;
+        } finally {
+            Banco::desconectar();
+        }
     }
 
     /**

@@ -6,6 +6,7 @@ class Venda
     public $nome_cliente;
     public $cliente_telefone;
     public $descricao;
+    public $observacao_vendedor;
     public $data_criacao;
     public $vl_total;
     public $fechada;

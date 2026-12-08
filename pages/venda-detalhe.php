@@ -8,6 +8,7 @@ include_once('../controllers/vendas-controller.php');
 include_once('componente-login.php');
 
 $venda_id = isset($_GET['venda_id']) ? (int) $_GET['venda_id'] : 0;
+$observacaoStatus = isset($_GET['observacao']) ? (int) $_GET['observacao'] : -1;
 ?>
 
 <!DOCTYPE html>
@@ -62,6 +63,12 @@ $venda_id = isset($_GET['venda_id']) ? (int) $_GET['venda_id'] : 0;
                 </form>
             </div>
         </div>
+
+        <?php if ($observacaoStatus === 1): ?>
+            <div class="alert alert-success" role="alert">Observação do vendedor salva.</div>
+        <?php elseif ($observacaoStatus === 0): ?>
+            <div class="alert alert-danger" role="alert">Não foi possível salvar a observação.</div>
+        <?php endif; ?>
 
         <!-- Conteúdo da venda -->
         <div>

@@ -66,3 +66,42 @@ function garantirSenhaHash(): bool
         return $resultado = false;
     }
 }
+
+/**
+ * Garante a coluna vendas.observacao_vendedor (texto do vendedor na venda).
+ *
+ * Bancos criados antes deste recurso não têm a coluna; o ALTER é feito uma vez
+ * por requisição. A mesma instrução está em config/migracao-venda.sql.
+ */
+function garantirObservacaoVendedor(): bool
+{
+    static $resultado = null;
+
+    if (is_bool($resultado)) {
+        return $resultado;
+    }
+
+    try {
+        $pdo = Banco::conectar();
+        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+
+        $stmt = $pdo->query(
+            "SELECT COUNT(*)
+               FROM information_schema.COLUMNS
+              WHERE TABLE_SCHEMA = DATABASE()
+                AND TABLE_NAME = 'vendas'
+                AND COLUMN_NAME = 'observacao_vendedor'"
+        );
+
+        if ((int) $stmt->fetchColumn() === 0) {
+            $pdo->exec('ALTER TABLE vendas ADD COLUMN observacao_vendedor TEXT NULL AFTER descricao');
+            error_log('Pequiá/migração: coluna vendas.observacao_vendedor criada.');
+        }
+
+        return $resultado = true;
+    } catch (Throwable $e) {
+        error_log('Pequiá/migração observação do vendedor: ' . $e->getMessage());
+
+        return $resultado = false;
+    }
+}

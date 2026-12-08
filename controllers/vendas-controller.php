@@ -21,7 +21,7 @@ class VendaController
             return;
         }
 
-        $this->renderVenda($venda);
+        $this->renderVenda($venda, true);
     }
 
     /**
@@ -38,10 +38,10 @@ class VendaController
             return;
         }
 
-        $this->renderVenda($venda);
+        $this->renderVenda($venda, false);
     }
 
-    private function renderVenda(Venda $venda)
+    private function renderVenda(Venda $venda, bool $admin = false)
     {
         $vendaItemDAO = new VendaItemDAO();
         $itens = $vendaItemDAO->buscarItensDaVenda((int) $venda->id);
@@ -69,6 +69,39 @@ class VendaController
         echo '      </div>';
         echo '    </div>';
         echo '  </div>';
+
+        $observacaoVendedor = trim((string) ($venda->observacao_vendedor ?? ''));
+
+        if ($admin) {
+            echo '<form method="post" action="../controllers/venda-atualizar-observacao.php">';
+            echo csrfCampo();
+            echo '  <input type="hidden" name="venda_id" value="' . (int) $venda->id . '">';
+            echo '  <div class="card mt-4">';
+            echo '    <div class="card-body">';
+            echo '      <h5 class="card-title">Observação do vendedor</h5>';
+            echo '      <textarea class="form-control" name="observacao_vendedor" rows="3" maxlength="2000" placeholder="Escreva uma observação para o cliente" aria-label="Observação do vendedor">' . htmlspecialchars($observacaoVendedor) . '</textarea>';
+            echo '      <div class="d-flex justify-content-between align-items-center mt-3">';
+            echo '        <small class="text-muted">O cliente vê esta observação em Minhas Compras.</small>';
+            echo '        <button type="submit" class="btn btn-primary">Salvar observação</button>';
+            echo '      </div>';
+            echo '    </div>';
+            echo '  </div>';
+            echo '</form>';
+        } elseif ($observacaoVendedor !== '') {
+            echo '  <div class="card mt-4">';
+            echo '    <div class="card-body">';
+            echo '      <h5 class="card-title">Observação do vendedor</h5>';
+            echo '      <textarea class="form-control" rows="3" readonly aria-label="Observação do vendedor">' . htmlspecialchars($observacaoVendedor) . '</textarea>';
+            echo '    </div>';
+            echo '  </div>';
+        } else {
+            echo '  <div class="card mt-4">';
+            echo '    <div class="card-body">';
+            echo '      <h5 class="card-title">Observação do vendedor</h5>';
+            echo '      <p class="text-muted mb-0">O vendedor ainda não deixou observação.</p>';
+            echo '    </div>';
+            echo '  </div>';
+        }
 
         echo '  <div class="card mt-4">';
         echo '    <div class="card-body">';
