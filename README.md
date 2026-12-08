@@ -10,6 +10,11 @@ administrativo para produtos, usuários e vendas.
 - MySQL 8 ou MariaDB 10.4+;
 - Apache com `mod_rewrite` e `AllowOverride All` (o projeto usa `.htaccess`).
 
+O front-end usa **Bootstrap 5.3.3** local (`assets/bootstrap-5.3.3-dist`), com
+o tema Start Bootstrap Freelancer por cima. jQuery 3.5.1 continua carregado
+porque o código da aplicação ainda usa `$` para AJAX e seletores — o Bootstrap
+5 não depende dele.
+
 No XAMPP, a pasta do projeto fica em `htdocs/pequia` e o endereço é
 `http://localhost/pequia/`.
 
@@ -59,7 +64,7 @@ pequia/
 ├── migrations/            alterações de schema versionadas
 ├── modal/                 modelos (Venda, VendaItem, Usuario, Produto)
 ├── pages/                 telas
-├── assets/                CSS, JS, Bootstrap, Font Awesome
+├── assets/                CSS (Bootstrap 5.3.3 + tema), JS, Font Awesome
 ├── index.php              entrada pública
 └── .htaccess              proteção de arquivos internos
 ```
@@ -171,4 +176,6 @@ para `public/`.
   exigem token;
 - **CORS**: `config/api-config.php` responde `Access-Control-Allow-Origin: *`
   em endpoints administrativos e deveria sair;
+- **remover jQuery**: o Bootstrap 5 não exige mais; falta trocar os `$` de AJAX
+  e seletores por `fetch`/DOM nativo;
 - **testes**: PHPUnit para os fluxos críticos (login, CSRF, carrinho, venda).

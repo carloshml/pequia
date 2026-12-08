@@ -23,9 +23,9 @@ include_once('componente-login.php');
     <!-- Font Awesome icons (free version)-->
     <script src="../assets/fontawesome-free-5.15.1-web/js/all.js" crossorigin="anonymous"></script>
     <!-- Core theme CSS (includes Bootstrap)-->
-    <link href="../assets/css/styles.css" rel="stylesheet" />
+    <link href="../assets/css/styles.css?v=8" rel="stylesheet" />
     <link href="../assets/css/estilo.css" rel="stylesheet" />
-    <script src="../assets/js/script-local.js?v=2"></script>
+    <script src="../assets/js/script-local.js?v=3"></script>
     <?php echo sessionJs(); ?>
 </head>
 
@@ -52,13 +52,13 @@ include_once('componente-login.php');
 
     <script src="../assets/js/jquery-3.5.1.min.js"></script>
 
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/bootstrap-5.3.3-dist/js/bootstrap.bundle.min.js"></script>
     <!-- Third party plugin JS-->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-easing/1.4.1/jquery.easing.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/magnific-popup.js/1.1.0/jquery.magnific-popup.min.js"></script>
     <script src="../assets/fontawesome-free-5.15.1-web/js/all.js"> </script>
     <!-- Core theme JS-->
-    <script src="../assets/js/scripts.js"></script>
+    <script src="../assets/js/scripts.js?v=3"></script>
 </body>
 
 </html>

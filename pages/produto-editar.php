@@ -35,9 +35,9 @@ if (!empty($_GET['id'])) {
     <!-- Font Awesome icons (free version)-->
     <script src="../assets/fontawesome-free-5.15.1-web/js/all.js" crossorigin="anonymous"></script>
     <!-- Core theme CSS (includes Bootstrap)-->
-    <link href="../assets/css/styles.css" rel="stylesheet" />
+    <link href="../assets/css/styles.css?v=8" rel="stylesheet" />
     <link href="../assets/css/estilo.css" rel="stylesheet" />
-    <script src="../assets/js/script-local.js?v=2"></script>
+    <script src="../assets/js/script-local.js?v=3"></script>
     <?php echo sessionJs(); ?>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500&display=swap" rel="stylesheet">
     <style>
@@ -109,17 +109,17 @@ if (!empty($_GET['id'])) {
                     <form method="post"
                         action="../controllers/produto-cadastrar.php?temEdicao=<?= $temEditar ?>&id_produto=<?= $id_produto ?>"
                         id="formCadastrarse" enctype="multipart/form-data">
-                        <div class="form-group">
+                        <div class="mb-3">
                             <label>Escreva o Nome do Produto</label>
                             <input id="nome_produto" name="produto" class="form-control" required>
                             <p class="help-block">Pode ser o nome do produto</p>
                         </div>
-                        <div class="form-group">
+                        <div class="mb-3">
                             <label>Escreva um Subtítulo</label>
                             <input id="subtitulo" name="subtitulo" class="form-control">
                             <p class="help-block">Será a frase abaixo do título</p>
                         </div>
-                        <div class="form-group">
+                        <div class="mb-3">
                             <div class="row align-items-center mb-4">
                                 <div class="col-md-6 col-sm-12">
                                     <label>Imagem Atual</label>
@@ -144,42 +144,42 @@ if (!empty($_GET['id'])) {
                             <input type="file" id="imagem_file" name="imagem" class="form-control" accept="image/*">
                         </div>
 
-                        <div class="form-group">
+                        <div class="mb-3">
                             <label>Fale sobre o Produto</label>
                             <textarea id="descricao" name="descricao" maxlength="250" class="form-control"
                                 rows="3"></textarea>
                         </div>
-                        <div class="form-group">
-                            <div class="form-group">
+                        <div class="mb-3">
+                            <div class="mb-3">
                                 <label><i class="fas fa-dollar-sign"></i> Preço</label>
                                 <input type="text" id="preco_venda" name="precovenda" maxlength="7" class="form-control"
                                     placeholder="Ex: 49.90"
                                     oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');">
                             </div>
                         </div>
-                        <div class="form-group">
+                        <div class="mb-3">
                             <label><i class="fas fa-tag"></i> Tag 1</label>
                             <input id="tag1" name="tag1" class="form-control" placeholder="Ex: sustentável">
                         </div>
-                        <div class="form-group">
+                        <div class="mb-3">
                             <label><i class="fas fa-tag"></i>Tag 2</label>
                             <input id="tag2" name="tag2" class="form-control" placeholder="classifique uma tag">
                         </div>
-                        <div class="form-group">
+                        <div class="mb-3">
                             <label><i class="fas fa-tag"></i>Tag 3</label>
                             <input id="tag3" name="tag3" class="form-control" placeholder="classifique uma tag">
                         </div>
-                        <div class="form-group">
+                        <div class="mb-3">
                             <label><i class="fas fa-tag"></i>Tag 4</label>
                             <input id="tag4" name="tag4" class="form-control" placeholder="classifique uma tag">
                         </div>
-                        <div class="form-group">
+                        <div class="mb-3">
                             <label><i class="fas fa-tag"></i>Tag 5</label>
                             <input id="tag5" name="tag5" class="form-control" placeholder="classifique uma tag">
                         </div>
 
                         <div class="text-center mt-4">
-                            <button type="submit" class="btn btn-success mr-2">
+                            <button type="submit" class="btn btn-success me-2">
                                 <i class="fas fa-check-circle"></i> Publicar
                             </button>
                             <button type="reset" class="btn btn-outline-secondary">
@@ -207,15 +207,15 @@ if (!empty($_GET['id'])) {
                 </div>
             </div>
             <div class="row">
-                <div class="col-lg-4 ml-auto text-center">
+                <div class="col-lg-4 ms-auto text-center">
                     <i class="fa fa-phone fa-3x mb-3 sr-contact"></i>
                     <p>(63) 3554-8989</p>
                 </div>
-                <div class="col-lg-4 ml-auto text-center">
+                <div class="col-lg-4 ms-auto text-center">
                     <i class="fab fa-whatsapp fa-3x mb-3 sr-contact"></i>
                     <p>(63) 3554-8989</p>
                 </div>
-                <div class="col-lg-4 mr-auto text-center">
+                <div class="col-lg-4 me-auto text-center">
                     <i class="fa fa-envelope fa-3x mb-3 sr-contact"></i>
                     <p>
                         <a href="mailto:your-email@your-domain.com">pequia@yahoo.com</a>
@@ -231,14 +231,14 @@ if (!empty($_GET['id'])) {
 
     <script src="../assets/js/jquery-3.5.1.min.js"></script>
 
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/bootstrap-5.3.3-dist/js/bootstrap.bundle.min.js"></script>
     <!-- Third party plugin JS-->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-easing/1.4.1/jquery.easing.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/magnific-popup.js/1.1.0/jquery.magnific-popup.min.js">
     </script>
     <script src="../assets/fontawesome-free-5.15.1-web/js/all.js"> </script>
     <!-- Core theme JS
-     <script src="../assets/js/scripts.js"></script> -->
+     <script src="../assets/js/scripts.js?v=3"></script> -->
 </body>
 
 </html>

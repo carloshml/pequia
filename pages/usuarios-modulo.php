@@ -16,12 +16,11 @@ include_once('componente-login.php');
     <meta name="author" content="">
     <title>Pequia - Gerenciamento de Usuários</title>
     <!-- Bootstrap core CSS -->
-    <link href="../assets/bootstrap-4.5.3-dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Using Font Awesome CDN instead of local file -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css">
-    <link href="../assets/css/styles.css" rel="stylesheet" />
+    <link href="../assets/css/styles.css?v=8" rel="stylesheet" />
     <script src="../assets/js/jquery-3.5.1.min.js"></script>
-    <script src="../assets/js/script-local.js?v=2"></script>
+    <script src="../assets/js/script-local.js?v=3"></script>
     <?php echo sessionJs(); ?>
     <style>
         :root {
@@ -168,13 +167,13 @@ include_once('componente-login.php');
                 <div class="page-header mt-4">
                     <div class="row align-items-center">
                         <div class="col">
-                            <h1 class="h3 mb-0 text-gray-800"><i class="fas fa-users mr-2"></i>Gerenciamento de Usuários
+                            <h1 class="h3 mb-0 text-gray-800"><i class="fas fa-users me-2"></i>Gerenciamento de Usuários
                             </h1>
                         </div>
                         <div class="col-auto">
                             <button id="btn_abrir_modal_para_inserir" type="button" class="btn btn-new"
-                                data-toggle="modal" data-target="#meu_modal">
-                                <i class="fas fa-plus mr-2"></i>Novo Usuário
+                                data-bs-toggle="modal" data-bs-target="#meu_modal">
+                                <i class="fas fa-plus me-2"></i>Novo Usuário
                             </button>
                         </div>
                     </div>
@@ -182,14 +181,12 @@ include_once('componente-login.php');
 
                 <div class="card">
                     <div class="card-header py-3 d-flex justify-content-between align-items-center">
-                        <h6 class="m-0 font-weight-bold text-primary">Lista de Usuários</h6>
+                        <h6 class="m-0 fw-bold text-primary">Lista de Usuários</h6>
                         <div class="input-group" style="width: 250px;">
                             <input type="text" class="form-control" placeholder="Pesquisar..." aria-label="Search">
-                            <div class="input-group-append">
-                                <button class="btn btn-primary" type="button">
-                                    <i class="fas fa-search"></i>
-                                </button>
-                            </div>
+                            <button class="btn btn-primary" type="button">
+                                <i class="fas fa-search"></i>
+                            </button>
                         </div>
                     </div>
                     <div class="card-body">
@@ -221,7 +218,7 @@ include_once('componente-login.php');
 
     <!-- Bootstrap core JS -->
     <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js"></script>
+    <script src="../assets/bootstrap-5.3.3-dist/js/bootstrap.bundle.min.js"></script>
 
     <script type="text/javascript">
         // Your JavaScript code remains the same, just updating the table row generation
@@ -243,7 +240,7 @@ include_once('componente-login.php');
                                     '<span class="badge badge-admin">ADMIN</span>' :
                                     '<span class="badge badge-client">CLIENTE</span>';
                                 const pendenteBadge = usuario.precisa_trocar_senha ?
-                                    ' <span class="badge badge-warning" title="Troca de senha pendente">senha</span>' :
+                                    ' <span class="badge bg-warning text-dark" title="Troca de senha pendente">senha</span>' :
                                     '';
 
                                 textoUsu += '<tr>';
@@ -254,9 +251,9 @@ include_once('componente-login.php');
                                 textoUsu += '<td><div>' + (usuario.telefone || '-') + '</div><small class="text-muted">' + usuario.email + '</small></td>';
                                 textoUsu += '<td>' + tipoBadge + pendenteBadge + '</td>';
                                 textoUsu += '<td>';
-                                textoUsu += '<a class="btn btn-info btn-table btn_ler_contato" id="btnrd_' + usuario.id + '" data-toggle="modal" data-target="#modal_read" title="Visualizar"><i class="fas fa-eye"></i></a>';
-                                textoUsu += '<a class="btn btn-warning btn-table btn_update_contato" id="btnupdt_' + usuario.id + '" data-toggle="modal" data-target="#modal_update" title="Editar"><i class="fas fa-edit"></i></a>';
-                                textoUsu += '<a class="btn btn-danger btn-table btn_apaga_contato" id="btndlt_' + usuario.id + '" data-toggle="modal" data-target="#modal_delete" title="Excluir"><i class="fas fa-trash"></i></a>';
+                                textoUsu += '<a class="btn btn-info btn-table btn_ler_contato" id="btnrd_' + usuario.id + '" data-bs-toggle="modal" data-bs-target="#modal_read" title="Visualizar"><i class="fas fa-eye"></i></a>';
+                                textoUsu += '<a class="btn btn-warning btn-table btn_update_contato" id="btnupdt_' + usuario.id + '" data-bs-toggle="modal" data-bs-target="#modal_update" title="Editar"><i class="fas fa-edit"></i></a>';
+                                textoUsu += '<a class="btn btn-danger btn-table btn_apaga_contato" id="btndlt_' + usuario.id + '" data-bs-toggle="modal" data-bs-target="#modal_delete" title="Excluir"><i class="fas fa-trash"></i></a>';
                                 textoUsu += '</td>';
                                 textoUsu += '</tr>';
                             }
@@ -300,7 +297,7 @@ include_once('componente-login.php');
                         csrf_token: sessaoAtual().csrfToken
                     },
                     success: function (resposta) {
-                        $('#modal_delete').modal('hide');
+                        bootstrap.Modal.getOrCreateInstance(document.getElementById('modal_delete')).hide();
 
                         if (resposta && resposta.ok) {
                             atualizarContatos();
@@ -345,7 +342,7 @@ include_once('componente-login.php');
                     data: 'id=' + idContato + '&' + $('#form_contato_update').serialize(),
                     success: function (resposta) {
                         if (resposta && resposta.valido) {
-                            $('#modal_update').modal('hide');
+                            bootstrap.Modal.getOrCreateInstance(document.getElementById('modal_update')).hide();
                             atualizarContatos();
                             return;
                         }
@@ -433,7 +430,7 @@ include_once('componente-login.php');
                         console.log('data salvar ', data);
                         const validacao = data.error;
                         if (validacao[0].valido !== 'false') {
-                            $('#meu_modal').modal('hide');
+                            bootstrap.Modal.getOrCreateInstance(document.getElementById('meu_modal')).hide();
                             atualizarContatos();
                         } else {
                             $('#erro_nome').html('');
@@ -517,9 +514,8 @@ include_once('componente-login.php');
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="Modais">Adicionar Usuário</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Fechar">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar">
+                    </button>
             </div>
             <div class="modal-body">
                 <div class="container">
@@ -561,7 +557,7 @@ include_once('componente-login.php');
                                             </select>
                                         </div>
                                     </div>
-                                    <div class="form-row">
+                                    <div class="row">
                                         <div class="col">
                                             <div class="control-group ">
                                                 <label class="control-label">Telefone</label>
@@ -585,7 +581,7 @@ include_once('componente-login.php');
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="form-row">
+                                    <div class="row">
                                         <div class="col">
                                             <div class="control-group ">
                                                 <label class="control-label">Senha</label>
@@ -633,7 +629,7 @@ include_once('componente-login.php');
             </div>
             <div class="modal-footer">
                 <button id="btn_salvar_contato" class="btn btn-success">Adicionar</button>
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">Fechar</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
             </div>
         </div>
     </div>
@@ -644,9 +640,8 @@ include_once('componente-login.php');
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="Modais">Deseja Deletar</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Fechar">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar">
+                    </button>
             </div>
             <div class="modal-body">
                 <div class="container">
@@ -656,7 +651,7 @@ include_once('componente-login.php');
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">Fechar</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
                 <button id="btn-deletar-contato-concluir" class="btn btn-danger">deletar</button>
             </div>
         </div>
@@ -668,9 +663,8 @@ include_once('componente-login.php');
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="Modais">Informações do Usuário</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Fechar">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar">
+                    </button>
             </div>
             <div class="modal-body">
                 <div class="container">
@@ -727,7 +721,7 @@ include_once('componente-login.php');
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">Fechar</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
             </div>
         </div>
     </div>
@@ -738,9 +732,8 @@ include_once('componente-login.php');
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="Modais">Atualizar Usuário</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Fechar">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar">
+                    </button>
             </div>
             <div class="modal-body">
                 <div class="container">
@@ -748,13 +741,13 @@ include_once('componente-login.php');
                         <div class="card">
                             <div class="card-body">
                                 <form id="form_contato_update" class="form-horizontal">
-                                    <div class="form-row">
-                                        <div class="form-group col-md-3">
+                                    <div class="row">
+                                        <div class="mb-3 col-md-3">
                                             <label class="control-label" for="input_id_contato">Cód</label>
                                             <input disabled id="input_id_contato" class="form-control" name="codigo"
                                                 type="text" placeholder="Cód">
                                         </div>
-                                        <div class="form-group col-md-9">
+                                        <div class="mb-3 col-md-9">
                                             <label class="control-label" for="input_nome_contato">Nome</label>
                                             <input id="input_nome_contato" class="form-control" name="nome" type="text"
                                                 placeholder="Nome" required>
@@ -762,28 +755,28 @@ include_once('componente-login.php');
                                         </div>
                                     </div>
 
-                                    <div class="form-group">
+                                    <div class="mb-3">
                                         <label class="control-label" for="input_login_contato">Login</label>
                                         <input id="input_login_contato" class="form-control" name="login" type="text"
                                             placeholder="Login" required>
                                         <span id="erro_loginup" class="help-inline text-warning"></span>
                                     </div>
 
-                                    <div class="form-group">
+                                    <div class="mb-3">
                                         <label class="control-label" for="input_endereco_contato">Endereço</label>
                                         <input id="input_endereco_contato" class="form-control" name="endereco"
                                             type="text" placeholder="Endereço" required>
                                         <span id="erro_enderecoup" class="help-inline text-warning"></span>
                                     </div>
 
-                                    <div class="form-row">
-                                        <div class="form-group col-md-6">
+                                    <div class="row">
+                                        <div class="mb-3 col-md-6">
                                             <label class="control-label" for="input_telefone_contato">Telefone</label>
                                             <input id="input_telefone_contato" class="form-control" name="telefone"
                                                 type="text" placeholder="Telefone" required>
                                             <span id="erro_telefoneup" class="help-inline text-warning"></span>
                                         </div>
-                                        <div class="form-group col-md-6">
+                                        <div class="mb-3 col-md-6">
                                             <label class="control-label" for="input_email_contato">Email</label>
                                             <input id="input_email_contato" class="form-control" name="email" type="text"
                                                 placeholder="Email" required>
@@ -792,8 +785,8 @@ include_once('componente-login.php');
                                         </div>
                                     </div>
 
-                                    <div class="form-row">
-                                        <div class="form-group col-md-6">
+                                    <div class="row">
+                                        <div class="mb-3 col-md-6">
                                             <label class="control-label" for="select_tipo_contato">Tipo</label>
                                             <select id="select_tipo_contato" name="tipo" class="form-control">
                                                 <option value="CLIENTE">CLIENTE</option>
@@ -801,7 +794,7 @@ include_once('componente-login.php');
                                             </select>
                                             <span id="erro_tipoup" class="help-inline text-warning"></span>
                                         </div>
-                                        <div class="form-group col-md-6">
+                                        <div class="mb-3 col-md-6">
                                             <label class="control-label">Sexo</label>
                                             <div class="form-check">
                                                 <input class="form-check-input" type="radio" name="sexo" value="M"
@@ -822,8 +815,8 @@ include_once('componente-login.php');
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button id="btn_forcar_troca_senha" type="button" class="btn btn-warning mr-auto">Forçar troca de senha</button>
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Fechar</button>
+                    <button id="btn_forcar_troca_senha" type="button" class="btn btn-warning me-auto">Forçar troca de senha</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
                     <button id="btn_concluir_update_contato" type="button" class="btn btn-success">Atualizar</button>
                 </div>
             </div>

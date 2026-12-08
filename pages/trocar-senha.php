@@ -26,9 +26,9 @@ $destino = ($usuario['tipo'] ?? '') === 'ADMINISTRADOR'
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
     <title>Pequiá — Trocar senha</title>
-    <link href="../assets/css/styles.css" rel="stylesheet" />
+    <link href="../assets/css/styles.css?v=8" rel="stylesheet" />
     <link href="../assets/css/estilo.css?v=7" rel="stylesheet" />
-    <script src="../assets/js/script-local.js?v=2"></script>
+    <script src="../assets/js/script-local.js?v=3"></script>
     <script src="funcoes-sistema.js?v=3"></script>
     <?php echo sessionJs(); ?>
     <?php if ($ok): ?>
@@ -75,25 +75,25 @@ $destino = ($usuario['tipo'] ?? '') === 'ADMINISTRADOR'
                     <form method="post" action="../controllers/trocar-senha.php">
                         <?= csrfCampo() ?>
 
-                        <div class="form-group">
+                        <div class="mb-3">
                             <label for="senha_atual">Senha atual</label>
                             <input type="password" class="form-control" id="senha_atual" name="senha_atual"
                                 autocomplete="current-password" required>
                         </div>
 
-                        <div class="form-group">
+                        <div class="mb-3">
                             <label for="senha_nova">Nova senha</label>
                             <input type="password" class="form-control" id="senha_nova" name="senha_nova"
                                 minlength="6" autocomplete="new-password" required>
                         </div>
 
-                        <div class="form-group">
+                        <div class="mb-3">
                             <label for="senha_nova2">Repita a nova senha</label>
                             <input type="password" class="form-control" id="senha_nova2" name="senha_nova2"
                                 minlength="6" autocomplete="new-password" required>
                         </div>
 
-                        <button type="submit" class="btn btn-primary btn-block">Salvar nova senha</button>
+                        <button type="submit" class="btn btn-primary w-100">Salvar nova senha</button>
                     </form>
                 <?php endif; ?>
             </div>
@@ -101,9 +101,9 @@ $destino = ($usuario['tipo'] ?? '') === 'ADMINISTRADOR'
     </div>
 
     <script src="../assets/js/jquery-3.5.1.min.js"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/bootstrap-5.3.3-dist/js/bootstrap.bundle.min.js"></script>
     <script src="../assets/fontawesome-free-5.15.1-web/js/all.js"></script>
-    <script src="../assets/js/scripts.js"></script>
+    <script src="../assets/js/scripts.js?v=3"></script>
 </body>
 
 </html>

@@ -9,9 +9,7 @@ class Componente
         <div class="modal-content">
             <div class="modal-header text-center">
                 <img class="" height="40px" id="img_logo" src="../assets/img/logo.png">
-                <button id="btn-fechar-modal" type="button" class="close" data-dismiss="modal" aria-label="Fechar">
-                    <span aria-hidden="true">&times </span>
-                </button>
+                <button id="btn-fechar-modal" type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
             </div>
             <!-- Begin # Login Form -->
             <form id="form-login" class="form-horizontal" method="post" action="../controllers/usuarios-controller.php">
@@ -33,8 +31,8 @@ class Componente
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <div id="btn_login" class="btn btn-primary btn-lg btn-block">Login </div>
-                    <a class="btn btn-primary btn-lg btn-block" href="login-cliente.php">Criar conta </a>
+                    <div id="btn_login" class="btn btn-primary btn-lg w-100">Login </div>
+                    <a class="btn btn-primary btn-lg w-100" href="login-cliente.php">Criar conta </a>
                 </div>
             </form>
             <!-- End # Login Form -->

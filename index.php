@@ -16,12 +16,11 @@ $erro = isset($_GET['erro']) ? (int) $_GET['erro'] : 0;
     <meta name="author" content="">
     <title>Pequiá</title>
     <!-- Bootstrap core CSS -->
-    <link href="assets/bootstrap-4.5.3-dist/css/bootstrap.min.css" rel="stylesheet">
     <script src="assets/fontawesome-free-5.15.1-web/js/all.js" crossorigin="anonymous"></script>
 
-    <link href="assets/css/styles.css" rel="stylesheet" />
+    <link href="assets/css/styles.css?v=8" rel="stylesheet" />
     <link href="assets/css/estilo.css?v=7" rel="stylesheet" />
-    <script src="assets/js/script-local.js?v=2"></script>
+    <script src="assets/js/script-local.js?v=3"></script>
     <script src="pages/funcoes-sistema.js?v=3"></script>
     <?php echo sessionJs(); ?>
     <script type="text/javascript">
@@ -94,8 +93,8 @@ $erro = isset($_GET['erro']) ? (int) $_GET['erro'] : 0;
                 <i class="fas fa-seedling me-2"></i> Pequiá
             </a>
             <button
-                class="navbar-toggler navbar-toggler-right text-uppercase font-weight-bold bg-primary text-white rounded"
-                type="button" data-toggle="collapse" data-target="#navbarResponsive" aria-controls="navbarResponsive"
+                class="navbar-toggler navbar-toggler-right text-uppercase fw-bold bg-primary text-white rounded"
+                type="button" data-bs-toggle="collapse" data-bs-target="#navbarResponsive" aria-controls="navbarResponsive"
                 aria-expanded="false" aria-label="Toggle navigation">
                 Menu <i class="fas fa-bars"></i>
             </button>
@@ -106,7 +105,7 @@ $erro = isset($_GET['erro']) ? (int) $_GET['erro'] : 0;
                     if ($usuarioSessao === null) {
                         echo '  <li class="nav-item mx-0 mx-lg-1">
                                 <a class="nav-link py-3 px-0 px-lg-3 rounded js-scroll-trigger" aria-current="page" href="#"
-                                    role="button" data-toggle="modal" data-target="#login-modal">
+                                    role="button" data-bs-toggle="modal" data-bs-target="#login-modal">
                                     Entrar
                                 </a>
                             </li>';
@@ -148,11 +147,11 @@ $erro = isset($_GET['erro']) ? (int) $_GET['erro'] : 0;
         <div class="container h-100">
             <div class="row h-100 align-items-center justify-content-center text-center">
                 <div class="col-lg-10 align-self-end">
-                    <h1 class="text-uppercase text-white font-weight-bold">PEQUIÁ-Artesanatos brasileiros</h1>
+                    <h1 class="text-uppercase text-white fw-bold">PEQUIÁ-Artesanatos brasileiros</h1>
                     <hr class="divider my-4" />
                 </div>
                 <div class="col-lg-8 align-self-baseline">
-                    <p class="text-white-75 font-weight-light mb-5">
+                    <p class="text-white-75 fw-light mb-5">
                         O artesanato é parte do patrimônio cultural de povos e comunidades brasileiras, representando
                         suas tradições, costumes e as diversidades naturais.
                         Aqui você encontra um Brasil de respeito e valorização da produção local.
@@ -208,15 +207,15 @@ $erro = isset($_GET['erro']) ? (int) $_GET['erro'] : 0;
                 </div>
             </div>
             <div class="row">
-                <div class="col-lg-4 ml-auto text-center">
+                <div class="col-lg-4 ms-auto text-center">
                     <i class="fa fa-phone fa-3x mb-3 sr-contact"></i>
                     <p>(63) 3554-8989</p>
                 </div>
-                <div class="col-lg-4 ml-auto text-center">
+                <div class="col-lg-4 ms-auto text-center">
                     <i class="fab fa-whatsapp fa-3x mb-3 sr-contact"></i>
                     <p>(63) 3554-8989</p>
                 </div>
-                <div class="col-lg-4 mr-auto text-center">
+                <div class="col-lg-4 me-auto text-center">
                     <i class="fa fa-envelope fa-3x mb-3 sr-contact"></i>
                     <p>
                         <a href="mailto:your-email@your-domain.com">pequia@yahoo.com</a>
@@ -231,13 +230,13 @@ $erro = isset($_GET['erro']) ? (int) $_GET['erro'] : 0;
     <!-- Bootstrap core JavaScript -->
     <!-- Bootstrap core JS -->
     <script src="assets/js/jquery-3.5.1.min.js"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/bootstrap-5.3.3-dist/js/bootstrap.bundle.min.js"></script>
     <!-- Third party plugin JS-->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-easing/1.4.1/jquery.easing.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/magnific-popup.js/1.1.0/jquery.magnific-popup.min.js"></script>
     <script src="assets/fontawesome-free-5.15.1-web/js/all.js"> </script>
     <!-- Core theme JS-->
-    <script src="assets/js/scripts.js"></script>
+    <script src="assets/js/scripts.js?v=3"></script>
 </body>
 
 </html>
@@ -250,9 +249,7 @@ $erro = isset($_GET['erro']) ? (int) $_GET['erro'] : 0;
         <div class="modal-content">
             <div class="modal-header text-center">
                 <img class="" height="40px" id="img_logo" src="assets/img/logo.png">
-                <button id="btn-fechar-modal" type="button" class="close" data-dismiss="modal" aria-label="Fechar">
-                    <span aria-hidden="true">&times </span>
-                </button>
+                <button id="btn-fechar-modal" type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
             </div>
             <!-- Begin # Login Form -->
             <form id="form-login" class="form-horizontal" method="post" action="controllers/usuarios-controller.php">
@@ -274,8 +271,8 @@ $erro = isset($_GET['erro']) ? (int) $_GET['erro'] : 0;
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <div id="btn_login" class="btn btn-primary btn-lg btn-block">Login </div>
-                    <a class="btn btn-primary btn-lg btn-block" href="pages/login-cliente.php">Criar conta </a>
+                    <div id="btn_login" class="btn btn-primary btn-lg w-100">Login </div>
+                    <a class="btn btn-primary btn-lg w-100" href="pages/login-cliente.php">Criar conta </a>
                 </div>
             </form>
             <!-- End # Login Form -->

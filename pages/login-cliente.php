@@ -15,9 +15,9 @@ require_once __DIR__ . '/../config/auth.php';
     <!-- Font Awesome icons (free version)-->
     <script src="../assets/fontawesome-free-5.15.1-web/js/all.js" crossorigin="anonymous"></script>
     <!-- Core theme CSS (includes Bootstrap)-->
-    <link href="../assets/css/styles.css" rel="stylesheet" />
+    <link href="../assets/css/styles.css?v=8" rel="stylesheet" />
     <link href="../assets/css/estilo.css" rel="stylesheet" />
-    <script src="../assets/js/script-local.js?v=2"></script>
+    <script src="../assets/js/script-local.js?v=3"></script>
     <?php echo sessionJs(); ?>
     <script type="text/javascript">
         document.addEventListener("DOMContentLoaded", function () {
@@ -135,7 +135,7 @@ require_once __DIR__ . '/../config/auth.php';
                     <span id="erro_endereco" class="help-inline text-warning"></span>
                 </div>
             </div>
-            <div class="form-row">
+            <div class="row">
                 <div class="col">
                     <div class="control-group ">
                         <label class="control-label">Telefone <span style="font-size: 12px; color:orangered;">
@@ -159,7 +159,7 @@ require_once __DIR__ . '/../config/auth.php';
                     </div>
                 </div>
             </div>
-            <div class="form-row">
+            <div class="row">
                 <div class="col">
                     <div class="control-group ">
                         <label class="control-label">Senha</label>
@@ -207,10 +207,10 @@ require_once __DIR__ . '/../config/auth.php';
     <!-- Bootstrap core JS -->
     <!--  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script> -->
     <script src="../assets/js/jquery-3.5.1.min.js"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/bootstrap-5.3.3-dist/js/bootstrap.bundle.min.js"></script>
     <script src="../assets/fontawesome-free-5.15.1-web/js/all.js"> </script>
     <!-- Core theme JS-->
-    <script src="../assets/js/scripts.js"></script>
+    <script src="../assets/js/scripts.js?v=3"></script>
 </body>
 
 </html>

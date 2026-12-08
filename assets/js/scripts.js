@@ -41,13 +41,15 @@
 
   // Closes responsive menu when a scroll trigger link is clicked
   $('.js-scroll-trigger').click(function () {
-      $('.navbar-collapse').collapse('hide');
+      document.querySelectorAll('.navbar-collapse.show').forEach(function (el) {
+          bootstrap.Collapse.getOrCreateInstance(el).hide();
+      });
   });
 
   // Activate scrollspy to add active class to navbar items on scroll
-  $('body').scrollspy({
+  new bootstrap.ScrollSpy(document.body, {
       target: '#mainNav',
-      offset: 80
+      rootMargin: '0px 0px -80px 0px'
   });
 
   // Collapse Navbar

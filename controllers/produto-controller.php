@@ -67,28 +67,22 @@ class ProdutoController
                 }
                 $base64 = $foto_content ? base64_encode($foto_content) : '';
 
-                echo '<div class="col-md-4 mb-4">';
+                echo '<div class="col-12 col-sm-6 col-lg-4 mb-4">';
                 echo '  <div class="card h-100 shadow-sm">';
-                echo '  <div style="height: 232px; overflow: hidden;" >';
-                echo '    <img class="card-img-top" src="data:image/jpeg;base64,' . $base64 . '" alt="' . htmlspecialchars($titulo) . '">';
-                echo '  </div>';
+                echo '    <img class="card-img-top" src="data:image/jpeg;base64,' . $base64 . '" alt="' . htmlspecialchars($titulo) . '" style="height: 232px; width: 100%; object-fit: cover;">';
                 echo '    <div class="card-body">';
-                echo '      <div class="row">';
-                echo '          <div class="col-md-6 ">';
-                echo '        <a class=" text-primary font-weight-bold" href="detalhe-produto.php?id_produto=' . $id_produto . '&nome_produto=' . urlencode($titulo) . '" >';
+                echo '      <div class="d-flex align-items-start justify-content-between mb-2">';
+                echo '          <a class="text-primary fw-bold me-2" style="flex: 1 1 auto; min-width: 0;" href="detalhe-produto.php?id_produto=' . $id_produto . '&nome_produto=' . urlencode($titulo) . '" >';
                 echo htmlspecialchars($titulo);
                 echo '         </a>';
-                echo '          </div>';
-                echo '          <div class="col-md-6 ">';
-                echo '                <a class=" btn-total btn-success" href="detalhe-produto.php?id_produto=' . $id_produto . '&nome_produto=' . urlencode($titulo) . '" >Comprar</a>';
-                echo '          </div>';
+                echo '          <a class="btn btn-success btn-sm" style="flex: 0 0 auto;" href="detalhe-produto.php?id_produto=' . $id_produto . '&nome_produto=' . urlencode($titulo) . '" >Comprar</a>';
                 echo '      </div>';
                 echo '      <h6 class="card-subtitle mb-2 text-muted">' . htmlspecialchars($subtitulo) . '</h6>';
                 echo '      <p class="card-text">' . htmlspecialchars($descricao) . '</p>';
                 echo '      <ul class="list-unstyled">';
                 foreach ([$tag1, $tag2, $tag3, $tag4, $tag5] as $tag) {
                     if (!empty($tag)) {
-                        echo '<li><i class="fas fa-tag text-secondary mr-2"></i>' . htmlspecialchars($tag) . '</li>';
+                        echo '<li><i class="fas fa-tag text-secondary me-2"></i>' . htmlspecialchars($tag) . '</li>';
                     }
                 }
                 echo '      </ul>';
@@ -134,7 +128,7 @@ class ProdutoController
             echo '      <ul class="list-unstyled">';
             foreach (['tag1', 'tag2', 'tag3', 'tag4', 'tag5'] as $tag) {
                 if (!empty($produto->$tag)) {
-                    echo '<li><i class="fas fa-tag text-secondary mr-1"></i>' . htmlspecialchars($produto->$tag) . '</li>';
+                    echo '<li><i class="fas fa-tag text-secondary me-1"></i>' . htmlspecialchars($produto->$tag) . '</li>';
                 }
             }
             echo '      </ul>';
@@ -276,7 +270,7 @@ class ProdutoController
 
                 echo '<div class="container my-4">';
                 echo '  <div class="card shadow-lg">';
-                echo '    <div class="row no-gutters">';
+                echo '    <div class="row g-0">';
                 echo '      <div class="col-md-4 text-center p-3">';
                 echo '        <img src="data:image/jpeg;base64,' . $base64 . '" class="img-fluid rounded" alt="' . htmlspecialchars($produto->titulo) . '">';
                 echo '      </div>';
@@ -289,7 +283,7 @@ class ProdutoController
                 echo '          <ul class="list-inline">';
                 foreach ([$produto->tag1, $produto->tag2, $produto->tag3, $produto->tag4, $produto->tag5] as $tag) {
                     if (!empty($tag)) {
-                        echo '<li class="list-inline-item badge badge-secondary mr-1">' . htmlspecialchars($tag) . '</li>';
+                        echo '<li class="list-inline-item badge bg-secondary me-1">' . htmlspecialchars($tag) . '</li>';
                     }
                 }
                 echo '          </ul>';
@@ -299,19 +293,13 @@ class ProdutoController
 
                 echo '          <form method="post" action="../controllers/adicionar_venda_item.php?id_produto=' . $produto->id
                     . '&preco_venda=' . $produto->preco_venda
-                    . '&nome_produto=' . urlencode($produto->titulo) . '" enctype="multipart/form-data">';
+                    . '&nome_produto=' . urlencode($produto->titulo) . '" enctype="multipart/form-data" class="mt-3">';
 
-                echo '            <div class="form-row align-items-center">';
-                echo '              <div class="col-auto">';
-                echo '                <label for="quantidade" class="sr-only">Quantidade</label>';
-                echo '                <input type="number" id="quantidade" name="quantidade" value="1" class="form-control mb-2" required>';
-                echo '              </div>';
-                echo '              <div class="col-auto">';
-                echo '                <button type="submit" class="btn btn-warning mb-2" ' . (!$usuarioLogado ? 'disabled' : '') . '>Adicionar</button>';
-                echo '              </div>';
-                echo '              <div class="col-auto">';
-                echo '                <button type="button" id="btn_ver_compra" class="btn btn-info mb-2 btn_ver_compra" ' . (!$usuarioLogado ? 'disabled' : '') . '> Ver Total </button>';
-                echo '              </div>';
+                echo '            <div class="d-flex flex-wrap align-items-center">';
+                echo '              <label for="quantidade" class="visually-hidden">Quantidade</label>';
+                echo '              <input type="number" id="quantidade" name="quantidade" value="1" class="form-control me-2" style="width: 90px;" required>';
+                echo '              <button type="submit" class="btn btn-warning me-2" ' . (!$usuarioLogado ? 'disabled' : '') . '>Adicionar</button>';
+                echo '              <button type="button" id="btn_ver_compra" class="btn btn-info btn_ver_compra" ' . (!$usuarioLogado ? 'disabled' : '') . '>Ver Total</button>';
                 echo '            </div>';
                 echo '          </form>';
                 echo '        </div>'; // card-body

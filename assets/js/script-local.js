@@ -61,11 +61,11 @@ function nav() {
   naveg += ` <a class="navbar-brand" href="../index.php">
                 <i class="fas fa-seedling me-2"></i>Pequiá
             </a>`;
-  naveg += '<button class="navbar-toggler navbar-toggler-right text-uppercase font-weight-bold bg-primary text-white rounded" type="button" data-toggle="collapse" data-target="#navbarResponsive" aria-controls="navbarResponsive" aria-expanded="false" aria-label="Toggle navigation">';
+  naveg += '<button class="navbar-toggler text-uppercase fw-bold bg-primary text-white rounded" type="button" data-bs-toggle="collapse" data-bs-target="#navbarResponsive" aria-controls="navbarResponsive" aria-expanded="false" aria-label="Toggle navigation">';
   naveg += 'Menu <i class="fas fa-bars"></i>';
   naveg += '</button>';
   naveg += '<div class="collapse navbar-collapse" id="navbarResponsive">';
-  naveg += '<ul class="navbar-nav ml-auto">';
+  naveg += '<ul class="navbar-nav ms-auto">';
 
   if (tipo === 'ADMINISTRADOR') {
     naveg += '<li class="nav-item mx-0 mx-lg-1">';
@@ -103,7 +103,7 @@ function nav() {
     naveg += '</li>';
   } else {
     naveg += '<li class="nav-item mx-0 mx-lg-1">';
-    naveg += '<a class="nav-link py-3 px-0 px-lg-3 rounded js-scroll-trigger" href="#" role="button" data-toggle="modal" data-target="#login-modal">';
+    naveg += '<a class="nav-link py-3 px-0 px-lg-3 rounded js-scroll-trigger" href="#" role="button" data-bs-toggle="modal" data-bs-target="#login-modal">';
     naveg += '            <i class="fas fa-sign-in-alt"></i> Entrar';
     naveg += '</a>';
     naveg += '</li>';

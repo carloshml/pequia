@@ -32,7 +32,6 @@ function produtoErro(string $mensagem, string $voltar): void
 <head>
     <meta charset="utf-8">
     <title>Pequiá</title>
-    <link href="../assets/bootstrap-4.5.3-dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body class="p-4">
     <div class="alert alert-warning" role="alert">

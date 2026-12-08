@@ -48,10 +48,10 @@ class VendaController
 
         $status = (string) $venda->status;
         $badgeClass = match ($status) {
-            'ABERTA' => 'badge-warning',
-            'FECHADA' => 'badge-primary',
-            'CANCELADA' => 'badge-danger',
-            default => 'badge-secondary'
+            'ABERTA' => 'bg-warning',
+            'FECHADA' => 'bg-primary',
+            'CANCELADA' => 'bg-danger',
+            default => 'bg-secondary'
         };
 
         echo '<div class="container my-4">';
@@ -65,7 +65,7 @@ class VendaController
         echo '      <p><strong>Endereço de entrega:</strong> ' . htmlspecialchars($enderecoEntrega !== '' ? $enderecoEntrega : '—') . '</p>';
         echo '      <p><strong>Data da Compra:</strong> ' . date('d/m/Y', strtotime((string) $venda->data_criacao)) . '</p>';
         echo '      <p><strong>Valor Total:</strong> R$ ' . number_format((float) $venda->vl_total, 2, ',', '.') . '</p>';
-        echo '      <div class="form-group">';
+        echo '      <div class="mb-3">';
         echo '        <label for="descricao">Observação do cliente:</label>';
         echo '        <textarea class="form-control" id="descricao" rows="3" readonly>' . htmlspecialchars((string) $venda->descricao) . '</textarea>';
         echo '      </div>';
@@ -129,7 +129,7 @@ class VendaController
         echo '        </tbody>';
         echo '        <tfoot>';
         echo '          <tr>';
-        echo '            <th colspan="2" class="text-right">Total Geral:</th>';
+        echo '            <th colspan="2" class="text-end">Total Geral:</th>';
         echo '            <th>R$ ' . number_format((float) $venda->vl_total, 2, ',', '.') . '</th>';
         echo '          </tr>';
         echo '        </tfoot>';
@@ -152,7 +152,7 @@ class VendaController
         echo '      <th>Cliente</th>';
         echo '      <th>Data da Compra</th>';
         echo '      <th>Total</th>';
-        echo '      <th class="text-right">Detalhes</th>';
+        echo '      <th class="text-end">Detalhes</th>';
         echo '    </tr>';
         echo '  </thead>';
         echo '  <tbody>';
@@ -171,10 +171,10 @@ class VendaController
     {
         $status = (string) $venda->status;
         $badgeClass = match ($status) {
-            'ABERTA' => 'badge-warning',
-            'FECHADA' => 'badge-primary',
-            'CANCELADA' => 'badge-danger',
-            default => 'badge-secondary'
+            'ABERTA' => 'bg-warning',
+            'FECHADA' => 'bg-primary',
+            'CANCELADA' => 'bg-danger',
+            default => 'bg-secondary'
         };
 
         echo '<tr>';
@@ -182,7 +182,7 @@ class VendaController
         echo '  <td>' . htmlspecialchars((string) $venda->nome_cliente) . '</td>';
         echo '  <td>' . date('d/m/Y', strtotime((string) $venda->data_criacao)) . '</td>';
         echo '  <td>R$ ' . number_format((float) $venda->vl_total, 2, ',', '.') . '</td>';
-        echo '  <td class="text-right">';
+        echo '  <td class="text-end">';
         echo '    <a href="venda-detalhe.php?venda_id=' . (int) $venda->id . '" class="btn btn-sm btn-outline-primary">';
         echo '      <i class="far fa-eye"></i> Ver';
         echo '    </a>';
@@ -194,10 +194,10 @@ class VendaController
     {
         $status = (string) $venda->status;
         $badgeClass = match ($status) {
-            'ABERTA' => 'badge-warning',
-            'FECHADA' => 'badge-primary',
-            'CANCELADA' => 'badge-danger',
-            default => 'badge-secondary'
+            'ABERTA' => 'bg-warning',
+            'FECHADA' => 'bg-primary',
+            'CANCELADA' => 'bg-danger',
+            default => 'bg-secondary'
         };
 
         echo '<tr>';
@@ -205,7 +205,7 @@ class VendaController
         echo '  <td>' . htmlspecialchars((string) $venda->nome_cliente) . '</td>';
         echo '  <td>' . date('d/m/Y', strtotime((string) $venda->data_criacao)) . '</td>';
         echo '  <td>R$ ' . number_format((float) $venda->vl_total, 2, ',', '.') . '</td>';
-        echo '  <td class="text-right">';
+        echo '  <td class="text-end">';
         echo '    <a href="compra-detalhe.php?venda_id=' . (int) $venda->id . '" class="btn btn-sm btn-outline-primary">';
         echo '      <i class="far fa-eye"></i> Ver';
         echo '    </a>';
@@ -226,7 +226,7 @@ class VendaController
         echo '      <th>Cliente</th>';
         echo '      <th>Data da Compra</th>';
         echo '      <th>Total</th>';
-        echo '      <th class="text-right">Detalhes</th>';
+        echo '      <th class="text-end">Detalhes</th>';
         echo '    </tr>';
         echo '  </thead>';
         echo '  <tbody>';

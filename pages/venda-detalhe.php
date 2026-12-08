@@ -34,9 +34,9 @@ $observacaoMensagem = match ($observacaoStatus) {
     <!-- Font Awesome icons (free version)-->
     <script src="../assets/fontawesome-free-5.15.1-web/js/all.js" crossorigin="anonymous"></script>
     <!-- Core theme CSS (includes Bootstrap)-->
-    <link href="../assets/css/styles.css" rel="stylesheet" />
+    <link href="../assets/css/styles.css?v=8" rel="stylesheet" />
     <link href="../assets/css/estilo.css?v=7" rel="stylesheet" />
-    <script src="../assets/js/script-local.js?v=2"></script>
+    <script src="../assets/js/script-local.js?v=3"></script>
     <script src="funcoes-sistema.js?v=3"></script>
     <?php echo sessionJs(); ?>
     <?php if ($observacaoMensagem !== null): ?>
@@ -67,14 +67,14 @@ $observacaoMensagem = match ($observacaoStatus) {
             </div>
 
             <!-- Formulário de alteração de status -->
-            <div class="col-md-6 col-sm-12 text-md-right mt-2 mt-md-0">
+            <div class="col-md-6 col-sm-12 text-md-end mt-2 mt-md-0">
                 <form id="alterar-status" action="../controllers/venda-atualizar-status.php" method="POST"
-                    class="form-inline justify-content-md-end">
+                    class="d-flex flex-wrap align-items-center justify-content-md-end">
                     <?= csrfCampo() ?>
                     <input type="hidden" name="venda_id" value="<?php echo htmlspecialchars($venda_id); ?>">
 
-                    <label for="status" class="mr-2">Alterar Status:</label>
-                    <select name="status" id="status" class="form-control mr-2">
+                    <label for="status" class="me-2">Alterar Status:</label>
+                    <select name="status" id="status" class="form-select w-auto me-2">
                         <?php foreach (['ABERTA', 'FECHADA', 'CANCELADA'] as $opcao): ?>
                             <option value="<?= $opcao ?>" <?= $statusAtual === $opcao ? 'selected' : '' ?>>
                                 <?= $opcao ?>
@@ -102,13 +102,13 @@ $observacaoMensagem = match ($observacaoStatus) {
 
     <script src="../assets/js/jquery-3.5.1.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css">
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/bootstrap-5.3.3-dist/js/bootstrap.bundle.min.js"></script>
     <!-- Third party plugin JS-->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-easing/1.4.1/jquery.easing.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/magnific-popup.js/1.1.0/jquery.magnific-popup.min.js"></script>
     <script src="../assets/fontawesome-free-5.15.1-web/js/all.js"> </script>
     <!-- Core theme JS-->
-    <script src="../assets/js/scripts.js"></script>
+    <script src="../assets/js/scripts.js?v=3"></script>
 </body>
 
 </html>
