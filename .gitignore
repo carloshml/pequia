@@ -4,3 +4,6 @@ package-lock.json
 scss/
 vendor/
 fotos/
+
+# configuração local (credenciais)
+.env
