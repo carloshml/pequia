@@ -23,10 +23,11 @@ class ProdutoController
         $data_publicacao = '';
         $nome_autor = null;
         $fileFoto = null;
+        $preco_venda = null;
         try {
             $pdo = Banco::conectar();
             $sql = "  SELECT  produtos.id as id_produto,  tag1, tag2, tag3, tag4, tag5,  descricao, subtitulo, titulo, localFoto"
-                . " , data_publicacao ,  usuarios.nome as nome_autor , fileFoto "
+                . " , data_publicacao ,  usuarios.nome as nome_autor , fileFoto, preco_venda "
                 . "  FROM produtos inner join usuarios  on   produtos.id_usuario_publicacao =  usuarios.id   "
                 . "  WHERE produtos.preco_venda > 0 "
                 . "  ORDER BY produtos.id DESC limit  6;";
@@ -46,6 +47,7 @@ class ProdutoController
             $stmt->bindColumn('nome_autor', $nome_autor);
             $stmt->bindColumn('localFoto', $localFoto);
             $stmt->bindColumn('fileFoto', $fileFoto);
+            $stmt->bindColumn('preco_venda', $preco_venda);
             echo '<div class="row">';
             while ($row = $stmt->fetch(PDO::FETCH_BOUND)) {
                 $array = array(
@@ -79,6 +81,7 @@ class ProdutoController
                 echo '          <a class="btn btn-success btn-sm" style="flex: 0 0 auto;" href="detalhe-produto.php?id_produto=' . $id_produto . '&nome_produto=' . urlencode($titulo) . '" >Comprar</a>';
                 echo '      </div>';
                 echo '      <h6 class="card-subtitle mb-2 text-muted">' . htmlspecialchars($subtitulo) . '</h6>';
+                echo '      <p class="card-text fw-bold text-primary mb-2">R$ ' . number_format((float) $preco_venda, 2, ',', '.') . '</p>';
                 echo '      <p class="card-text">' . htmlspecialchars($descricao) . '</p>';
                 echo '      <ul class="list-unstyled">';
                 foreach ([$tag1, $tag2, $tag3, $tag4, $tag5] as $tag) {
@@ -156,9 +159,10 @@ class ProdutoController
     {
         $produto = new Produto();
         $fileFoto = null;
+        $preco_venda = null;
         try {
             $pdo = Banco::conectar();
-            $sql = "SELECT  id,  tag1, tag2, tag3, descricao, subtitulo, titulo, localFoto, fileFoto "
+            $sql = "SELECT  id,  tag1, tag2, tag3, descricao, subtitulo, titulo, localFoto, fileFoto, preco_venda "
                 . " FROM produtos WHERE preco_venda > 0 ORDER BY produtos.id DESC limit  6;";
             $stmt = $pdo->prepare($sql);
             $stmt->execute();
@@ -171,6 +175,7 @@ class ProdutoController
             $stmt->bindColumn('titulo', $produto->titulo);
             $stmt->bindColumn('localFoto', $produto->localFoto);
             $stmt->bindColumn('fileFoto', $fileFoto);
+            $stmt->bindColumn('preco_venda', $preco_venda);
             $foto_content = $fileFoto;
 
             echo '<div class="row g-4">';
@@ -186,6 +191,7 @@ class ProdutoController
                 echo '    <img src="data:image/jpeg;base64,' . $base64 . '" class="card-img-top" alt="' . htmlspecialchars($produto->titulo) . '" style="height: 200px; object-fit: cover;">';
                 echo '    <div class="card-body d-flex flex-column">';
                 echo '      <h5 class="card-title text-primary">' . htmlspecialchars($produto->titulo) . '</h5>';
+                echo '      <p class="card-text fw-bold text-primary mb-1">R$ ' . number_format((float) $preco_venda, 2, ',', '.') . '</p>';
                 echo '      <p class="card-text text-muted" style="flex-grow:1;">' . htmlspecialchars($produto->subtitulo) . '</p>';
                 echo '      <a href="pages/detalhe-produto.php?id_produto=' . $produto->id . '" class="btn btn-outline-primary mt-auto w-100">Ver Detalhes</a>';
                 echo '    </div>';
