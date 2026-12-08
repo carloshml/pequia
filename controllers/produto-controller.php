@@ -186,7 +186,7 @@ class ProdutoController
                 }
                 $base64 = $foto_content ? base64_encode($foto_content) : '';
 
-                echo '<div class="col-md-4">';
+                echo '<div class="col-12 col-sm-6 col-lg-4">';
                 echo '  <div class="card h-100 shadow-sm border-0">';
                 echo '    <img src="data:image/jpeg;base64,' . $base64 . '" class="card-img-top" alt="' . htmlspecialchars($produto->titulo) . '" style="height: 200px; object-fit: cover;">';
                 echo '    <div class="card-body d-flex flex-column">';
