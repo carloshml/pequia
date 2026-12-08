@@ -59,7 +59,11 @@ class VendaController
         echo '    <div class="card-body">';
         echo '      <h4 class="card-title text-primary">Detalhes</h4>';
         echo '      <p><strong>Cliente:</strong> ' . htmlspecialchars((string) $venda->nome_cliente) . '</p>';
-        echo '      <p><strong>Status:</strong> <span class="badge ' . $badgeClass . '">' . htmlspecialchars($status) . '</span></p>';
+        echo '      <p><strong>Status:</strong> <span class="badge ' . $badgeClass . '">' . htmlspecialchars($status) . '</span>';
+        if (!empty($venda->observacao_adicionada)) {
+            echo ' <span class="badge bg-info text-dark ms-1" title="O vendedor deixou uma observação nesta compra"><i class="fas fa-comment-dots me-1"></i>Observação</span>';
+        }
+        echo '</p>';
         echo '      <p><strong>Telefone:</strong> ' . htmlspecialchars((string) $venda->cliente_telefone) . '</p>';
         $enderecoEntrega = trim((string) ($venda->cliente_endereco ?? ''));
         echo '      <p><strong>Endereço de entrega:</strong> ' . htmlspecialchars($enderecoEntrega !== '' ? $enderecoEntrega : '—') . '</p>';
@@ -178,7 +182,11 @@ class VendaController
         };
 
         echo '<tr>';
-        echo '  <td><span class="badge ' . $badgeClass . '">' . htmlspecialchars($status) . '</span></td>';
+        echo '  <td><span class="badge ' . $badgeClass . '">' . htmlspecialchars($status) . '</span>';
+        if (!empty($venda->observacao_adicionada)) {
+            echo '<br><span class="badge bg-info text-dark mt-1" title="O vendedor deixou uma observação nesta compra">Observação</span>';
+        }
+        echo '</td>';
         echo '  <td>' . htmlspecialchars((string) $venda->nome_cliente) . '</td>';
         echo '  <td>' . date('d/m/Y', strtotime((string) $venda->data_criacao)) . '</td>';
         echo '  <td>R$ ' . number_format((float) $venda->vl_total, 2, ',', '.') . '</td>';
@@ -201,7 +209,11 @@ class VendaController
         };
 
         echo '<tr>';
-        echo '  <td><span class="badge ' . $badgeClass . '">' . htmlspecialchars($status) . '</span></td>';
+        echo '  <td><span class="badge ' . $badgeClass . '">' . htmlspecialchars($status) . '</span>';
+        if (!empty($venda->observacao_adicionada)) {
+            echo '<br><span class="badge bg-info text-dark mt-1" title="O vendedor deixou uma observação nesta compra">Observação</span>';
+        }
+        echo '</td>';
         echo '  <td>' . htmlspecialchars((string) $venda->nome_cliente) . '</td>';
         echo '  <td>' . date('d/m/Y', strtotime((string) $venda->data_criacao)) . '</td>';
         echo '  <td>R$ ' . number_format((float) $venda->vl_total, 2, ',', '.') . '</td>';

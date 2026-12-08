@@ -55,7 +55,7 @@ class VendaDao
         $pdo = Banco::conectar();
         $sql = "SELECT vendas.id, vendas.id_cliente, usuarios.nome AS nome_cliente,
                    usuarios.telefone AS cliente_telefone, usuarios.endereco AS cliente_endereco,
-                   descricao, observacao_vendedor, data_criacao, vl_total, fechada, status
+                   descricao, observacao_vendedor, observacao_adicionada, data_criacao, vl_total, fechada, status
             FROM vendas
             INNER JOIN usuarios ON vendas.id_cliente = usuarios.id
             WHERE vendas.id = ?";
@@ -76,6 +76,7 @@ class VendaDao
         $venda->cliente_endereco = $row['cliente_endereco'] ?? '';
         $venda->descricao = $row['descricao'];
         $venda->observacao_vendedor = $row['observacao_vendedor'] ?? null;
+        $venda->observacao_adicionada = (int) ($row['observacao_adicionada'] ?? 0);
         $venda->data_criacao = $row['data_criacao'];
         $venda->vl_total = $row['vl_total'];
         $venda->fechada = $row['fechada'];
@@ -93,9 +94,11 @@ class VendaDao
             $pdo = Banco::conectar();
             $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-            $stmt = $pdo->prepare('UPDATE vendas SET observacao_vendedor = ? WHERE id = ?');
+            $stmt = $pdo->prepare(
+                'UPDATE vendas SET observacao_vendedor = ?, observacao_adicionada = ? WHERE id = ?'
+            );
 
-            return $stmt->execute([$observacao, $vendaId]);
+            return $stmt->execute([$observacao, $observacao !== '' ? 1 : 0, $vendaId]);
         } catch (Throwable $e) {
             error_log('Pequiá/observação do vendedor: ' . $e->getMessage());
 
@@ -114,7 +117,7 @@ class VendaDao
 
         try {
             $pdo = Banco::conectar();
-            $sql = "SELECT vendas.id, vendas.id_cliente, usuarios.nome AS nome_cliente, descricao, data_criacao, vl_total, fechada, status
+            $sql = "SELECT vendas.id, vendas.id_cliente, usuarios.nome AS nome_cliente, descricao, data_criacao, vl_total, fechada, status, observacao_adicionada
                 FROM vendas
                 INNER JOIN usuarios ON vendas.id_cliente = usuarios.id
                 ORDER BY vendas.id DESC LIMIT 6;";
@@ -131,6 +134,7 @@ class VendaDao
                 $venda->vl_total = $row['vl_total'];
                 $venda->fechada = $row['fechada'];
                 $venda->status = $row['status'];
+                $venda->observacao_adicionada = (int) ($row['observacao_adicionada'] ?? 0);
                 $vendas[] = $venda;
             }
 
@@ -151,7 +155,7 @@ class VendaDao
 
         try {
             $pdo = Banco::conectar();
-            $sql = "SELECT vendas.id, vendas.id_cliente, usuarios.nome AS nome_cliente, descricao, data_criacao, vl_total, fechada, status
+            $sql = "SELECT vendas.id, vendas.id_cliente, usuarios.nome AS nome_cliente, descricao, data_criacao, vl_total, fechada, status, observacao_adicionada
                 FROM vendas           
                 INNER JOIN usuarios ON vendas.id_cliente = usuarios.id
                 WHERE vendas.id_cliente = ?
@@ -169,6 +173,7 @@ class VendaDao
                 $venda->vl_total = $row['vl_total'];
                 $venda->fechada = $row['fechada'];
                 $venda->status = $row['status'];
+                $venda->observacao_adicionada = (int) ($row['observacao_adicionada'] ?? 0);
                 $vendas[] = $venda;
             }
 

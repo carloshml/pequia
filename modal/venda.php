@@ -8,6 +8,7 @@ class Venda
     public $cliente_endereco;
     public $descricao;
     public $observacao_vendedor;
+    public $observacao_adicionada;
     public $data_criacao;
     public $vl_total;
     public $fechada;

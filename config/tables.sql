@@ -44,6 +44,7 @@ CREATE TABLE IF NOT EXISTS `vendas` (
   `id_cliente` INT(11) UNSIGNED,
   `descricao` VARCHAR(250) COLLATE utf8_unicode_ci NOT NULL,
   `observacao_vendedor` TEXT COLLATE utf8_unicode_ci NULL,
+  `observacao_adicionada` TINYINT(1) NOT NULL DEFAULT 0,
   `data_criacao` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   `fechada` BOOLEAN DEFAULT FALSE,
   `vl_total` DECIMAL(10, 2),

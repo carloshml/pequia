@@ -83,6 +83,7 @@ atuais:
 | `20261208_0002_amplia_usuarios_senha.sql` | leva `usuarios.senha` a `VARCHAR(255)` |
 | `20261208_0003_adiciona_vendas_observacao_vendedor.sql` | cria `vendas.observacao_vendedor` |
 | `20261208_0004_adiciona_usuarios_precisa_trocar_senha.sql` | cria `usuarios.precisa_trocar_senha` |
+| `20261208_0005_adiciona_vendas_observacao_adicionada.sql` | cria `vendas.observacao_adicionada` |
 
 O runner reconhece estruturas que já existem (coluna, índice ou tabela criados
 à mão) e marca a migração como aplicada. Nenhuma requisição altera schema:
